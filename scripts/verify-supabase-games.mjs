@@ -45,7 +45,10 @@ const stamp = Date.now()
 const nameA = `验收甲${String(stamp).slice(-5)}`
 const nameB = `验收乙${String(stamp).slice(-5)}`
 const params = {
-  catch: { p_game_key: 'catch', p_difficulty: 'standard' },
+  catch: { p_game_key: 'catch', p_difficulty: 'speed3' },
+  catch1: { p_game_key: 'catch', p_difficulty: 'speed1' },
+  catch3: { p_game_key: 'catch', p_difficulty: 'speed3' },
+  catch5: { p_game_key: 'catch', p_difficulty: 'speed5' },
   memory: { p_game_key: 'memory', p_difficulty: 'standard' },
   lanterns3: { p_game_key: 'lanterns', p_difficulty: '3x3' },
   lanterns4: { p_game_key: 'lanterns', p_difficulty: '4x4' },
@@ -120,7 +123,7 @@ try {
   check(Boolean(spoofResult.error), '伪造 p_user_id 参数的上传请求被拒绝（函数不接受调用者指定的 user_id）')
   const directSelect = await a.from('game_scores').select('*').limit(1)
   const directInsert = await a.from('game_scores').insert({
-    game_key: 'catch', difficulty: 'standard', user_id: aId, display_name: nameA,
+    game_key: 'catch', difficulty: 'speed3', user_id: aId, display_name: nameA,
     score: 1, max_combo: 1,
   })
   const directUpdate = await a.from('game_scores').update({ display_name: '被篡改' }).eq('user_id', aId)
@@ -157,7 +160,7 @@ try {
   }
   check(invalidRejected, '未知榜单、越界分数、缺字段、步数过小、非法难度、空白 / 超长 / 控制字符昵称全部被服务端拒绝')
 
-  const badBoard = await list(publicClient, 'catch', { p_game_key: 'snake', p_difficulty: 'standard' })
+  const badBoard = await list(publicClient, 'catch', { p_game_key: 'snake', p_difficulty: 'speed3' })
   check(Boolean(badBoard.error), '公开榜单函数也拒绝未知 game_key / difficulty')
 
   const anonAdmin = await publicClient.rpc('admin_list_game_scores')
@@ -213,14 +216,33 @@ try {
   const bLan4 = await upload(b, 'lanterns4', { p_display_name: nameB, p_moves: 9, p_duration_ms: 20000 })
   const aLan5 = await upload(a, 'lanterns5', { p_display_name: nameA, p_moves: 7, p_duration_ms: 15000 })
   const bLan5 = await upload(b, 'lanterns5', { p_display_name: nameB, p_moves: 8, p_duration_ms: 14000 })
+  const aCatch1 = await upload(a, 'catch1', { p_display_name: nameA, p_score: 4800, p_max_combo: 280 })
+  const bCatch5 = await upload(b, 'catch5', { p_display_name: nameB, p_score: 2200, p_max_combo: 120 })
   check(
-    [aMemory, bMemory, bCatch, aLan3, bLan3, aLan4, bLan4, aLan5, bLan5].every((result) => !result.error),
-    'A / B 都能上传记忆、三档灯阵和接荔枝；每个匿名身份在各自榜上只建立一条记录',
+    [aMemory, bMemory, bCatch, aLan3, bLan3, aLan4, bLan4, aLan5, bLan5, aCatch1, bCatch5].every((result) => !result.error),
+    'A / B 都能上传记忆、三档灯阵和接荔枝不同速度；每个匿名身份在各自榜上只建立一条记录',
   )
+  const catch1AsA = await list(a, 'catch1')
+  const catch5AsB = await list(b, 'catch5')
+  check(
+    catch1AsA.data?.me?.score === 4800 && catch5AsB.data?.me?.score === 2200 &&
+      catchEntry(catch1AsA.data, nameB) === undefined &&
+      catchEntry(catch5AsB.data, nameA) === undefined,
+    '接荔枝 speed1 / speed5 各自独立：A 的 speed1 4800 不混入 B，B 的 speed5 不混入 A',
+  )
+  const legacyStandard = await a.rpc('submit_game_score', {
+    ...params.catch, p_difficulty: 'standard', p_display_name: nameA, p_score: 1, p_max_combo: 1,
+  })
+  check(Boolean(legacyStandard.error), '旧的 catch + standard 上传在 0007 后已被拒绝，不能再写入旧榜')
 
   const catchAsA = await list(a, 'catch')
   const catchAsB = await list(b, 'catch')
   const catchAsPublic = await list(publicClient, 'catch')
+  check(
+    catch1AsA.data?.me?.score === 4800 && catchAsA.data?.me?.score === 5000 &&
+      catch5AsB.data?.me?.score === 2200,
+    '接荔枝 speed1 / speed3 / speed5 各自独立：A 的 speed1 4800 与 speed3 5000 互不覆盖，B 的 speed5 是另一档',
+  )
   const rowA = catchEntry(catchAsA.data, nameA)
   const rowB = catchEntry(catchAsA.data, nameB)
   const rowBAsB = catchEntry(catchAsB.data, nameB)
@@ -270,7 +292,9 @@ try {
   const adminAll = await admin.rpc('admin_list_game_scores')
   const adminCatch = await admin.rpc('admin_list_game_scores', { p_game_key: 'catch', p_difficulty: null })
   const adminLan4 = await admin.rpc('admin_list_game_scores', { p_game_key: 'lanterns', p_difficulty: '4x4' })
-  const adminBRow = (adminCatch.data ?? []).find((row) => row.display_name === nameB)
+  const adminBRow = (adminCatch.data ?? []).find(
+    (row) => row.display_name === nameB && row.difficulty === 'speed3',
+  )
   check(
     !adminAll.error && (adminAll.data ?? []).some((row) => row.display_name === nameA) &&
       (adminCatch.data ?? []).every((row) => row.game_key === 'catch') &&

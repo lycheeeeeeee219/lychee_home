@@ -1,8 +1,15 @@
 import { getBrowserStorage } from './storage'
-import { getLanternConfig, type LanternDifficulty } from '../content/games'
+import {
+  DEFAULT_CATCH_DIFFICULTY,
+  catchSpeedLevels,
+  getLanternConfig,
+  type CatchDifficulty,
+  type LanternDifficulty,
+} from '../content/games'
 
 export const GAME_BESTS_KEY = 'xlz-house:game-bests'
-export const GAME_BESTS_VERSION = 1
+export const GAME_BESTS_VERSION = 2
+export const CATCH_SPEED_KEY = 'xlz-house:catch-speed'
 export const CATCH_DURATION_MS = 60_000
 
 export interface CatchBest {
@@ -24,14 +31,14 @@ export interface LanternBest {
 }
 
 export interface GameBests {
-  version: 1
-  catch: CatchBest | null
+  version: 2
+  catch: Partial<Record<CatchDifficulty, CatchBest>>
   memory: MemoryBest | null
   lanterns: Partial<Record<LanternDifficulty, LanternBest>>
 }
 
 export function emptyGameBests(): GameBests {
-  return { version: 1, catch: null, memory: null, lanterns: {} }
+  return { version: 2, catch: {}, memory: null, lanterns: {} }
 }
 
 function isTimeString(value: unknown): value is string {
@@ -74,7 +81,6 @@ export function readGameBests(storage: Storage | null = getBrowserStorage()): Ga
     const parsed: unknown = JSON.parse(raw)
     if (typeof parsed !== 'object' || parsed === null) return emptyGameBests()
     const record = parsed as Record<string, unknown>
-    if (record.version !== GAME_BESTS_VERSION) return emptyGameBests()
     const lanterns: Partial<Record<LanternDifficulty, LanternBest>> = {}
     const rawLanterns = record.lanterns
     if (typeof rawLanterns === 'object' && rawLanterns !== null) {
@@ -83,12 +89,33 @@ export function readGameBests(storage: Storage | null = getBrowserStorage()): Ga
         if (best) lanterns[key] = best
       }
     }
-    return {
-      version: 1,
-      catch: readCatch(record.catch),
-      memory: readMemory(record.memory),
-      lanterns,
+    const memory = readMemory(record.memory)
+    if (record.version === 1) {
+      // 旧版只有一条 catch 最佳记录：它来自原始（1.00×）速度，迁到第 3 档；其他游戏原样保留。
+      const legacyCatch = readCatch(record.catch)
+      const migrated: GameBests = {
+        version: 2,
+        catch: legacyCatch ? { speed3: legacyCatch } : {},
+        memory,
+        lanterns,
+      }
+      try {
+        storage.setItem(GAME_BESTS_KEY, JSON.stringify(migrated))
+      } catch {
+        // 存储写入失败也不影响本次读取到迁移后的内存数据。
+      }
+      return migrated
     }
+    if (record.version !== GAME_BESTS_VERSION) return emptyGameBests()
+    const catchBests: Partial<Record<CatchDifficulty, CatchBest>> = {}
+    const rawCatch = record.catch
+    if (typeof rawCatch === 'object' && rawCatch !== null) {
+      for (const speed of catchSpeedLevels) {
+        const best = readCatch((rawCatch as Record<string, unknown>)[speed.key])
+        if (best) catchBests[speed.key] = best
+      }
+    }
+    return { version: 2, catch: catchBests, memory, lanterns }
   } catch {
     return emptyGameBests()
   }
@@ -131,9 +158,16 @@ export function isBetterLantern(candidate: LanternBest, current: LanternBest | n
   return candidate.durationMs < current.durationMs
 }
 
-export function recordCatchBest(bests: GameBests, candidate: CatchBest): { bests: GameBests; improved: boolean } {
-  if (!isBetterCatch(candidate, bests.catch)) return { bests, improved: false }
-  return { bests: { ...bests, catch: candidate }, improved: true }
+export function recordCatchBest(
+  bests: GameBests,
+  difficulty: CatchDifficulty,
+  candidate: CatchBest,
+): { bests: GameBests; improved: boolean } {
+  if (!isBetterCatch(candidate, bests.catch[difficulty] ?? null)) return { bests, improved: false }
+  return {
+    bests: { ...bests, catch: { ...bests.catch, [difficulty]: candidate } },
+    improved: true,
+  }
 }
 
 export function recordMemoryBest(bests: GameBests, candidate: MemoryBest): { bests: GameBests; improved: boolean } {
@@ -163,14 +197,43 @@ export function catchPoints(kind: 'lychee' | 'gold', comboAfterCatch: number): n
   return (kind === 'gold' ? 3 : 1) * catchComboMultiplier(comboAfterCatch)
 }
 
-export function catchSpawnIntervalMs(elapsedMs: number): number {
-  const progress = Math.min(1, Math.max(0, elapsedMs / CATCH_DURATION_MS))
-  return Math.round(900 - 430 * progress)
+function safeSpeedMultiplier(multiplier: number): number {
+  return Number.isFinite(multiplier) && multiplier > 0 ? multiplier : 1
 }
 
-export function catchFallSpeed(elapsedMs: number): number {
+export function catchSpawnIntervalMs(elapsedMs: number, speedMultiplier = 1): number {
   const progress = Math.min(1, Math.max(0, elapsedMs / CATCH_DURATION_MS))
-  return 130 + 110 * progress
+  return Math.round((900 - 430 * progress) / safeSpeedMultiplier(speedMultiplier))
+}
+
+export function catchFallSpeed(elapsedMs: number, speedMultiplier = 1): number {
+  const progress = Math.min(1, Math.max(0, elapsedMs / CATCH_DURATION_MS))
+  return (130 + 110 * progress) * safeSpeedMultiplier(speedMultiplier)
+}
+
+export function readCatchSpeed(storage: Storage | null = getBrowserStorage()): CatchDifficulty {
+  if (!storage) return DEFAULT_CATCH_DIFFICULTY
+  try {
+    const stored = storage.getItem(CATCH_SPEED_KEY)
+    return catchSpeedLevels.some((level) => level.key === stored)
+      ? (stored as CatchDifficulty)
+      : DEFAULT_CATCH_DIFFICULTY
+  } catch {
+    return DEFAULT_CATCH_DIFFICULTY
+  }
+}
+
+export function writeCatchSpeed(
+  difficulty: CatchDifficulty,
+  storage: Storage | null = getBrowserStorage(),
+): boolean {
+  if (!storage || !catchSpeedLevels.some((level) => level.key === difficulty)) return false
+  try {
+    storage.setItem(CATCH_SPEED_KEY, difficulty)
+    return true
+  } catch {
+    return false
+  }
 }
 
 export const MEMORY_PAIRS = [

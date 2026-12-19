@@ -9,7 +9,7 @@
 
 - **已上线**：<https://lycheehomeforlove.vercel.app/> 已从 Vercel 404 变为可访问，Vercel 对 `lychee_home` 和 `lychee_home_for_love` 的部署状态均为 success；线上 `/games`、本次构建的首页 JS 和 `GamesHomePage` JS 资源可访问。
 - **0006 已执行**：`list_game_leaderboard` 公开 RPC 返回 200；非法榜单返回“未知的榜单”；匿名直接读取 `game_scores` 被拒绝；Anonymous Sign-Ins 为开启状态。
-- **本地已验证**：`pnpm typecheck` 通过；`pnpm test` 36 个测试文件 166 项通过；`pnpm build` 156 个模块通过；现有浏览器回归 209/209 通过。上一轮“从功能页返回书屋室内”的 154 项中旧功能仍通过。
+- **本地已验证（五档速度与下线优化后）**：`pnpm typecheck` 通过；`pnpm test` 30 个测试文件 141 项通过；`pnpm build` 150 个模块通过；总浏览器回归 172/172、五档/图标玩法专项 43/43、真实 Supabase 小屋榜端到端 29/29（记忆榜；五档接荔枝公开榜的新迁移 0007 待主人执行）。
 - **还没完成的验收**（不要当作已通过）：
   - 两个真实匿名会话 A/B 的完整数据库权限测试：A 不能撤回或修改 B、伪造 `user_id` 无效、越界数值被拒、差成绩不覆盖、重复/并发上传不多行、公开榜不返回 `user_id` 或隐藏项；
   - 上线版三个游戏的完整浏览器流程：开始 → 操作/暂停 → 完成/重开 → 再来一局，390px 和 1440px、键盘、减少动效、离开页面清理；
@@ -77,15 +77,7 @@
 - [ ] **小荔枝的固定回应**：[src/content/mascot.ts](./src/content/mascot.ts)  
   点击小荔枝时轮流的 6 句回应；小荔枝 SVG 在 `src/components/mascot/`。
 
-### 2. 轻聊天
-
-- [ ] **三张按日期轮换的轻聊天话题、选项、追问与预设回应**：[src/content/lightChat.ts](./src/content/lightChat.ts)  
-  全部为本地预设，不会发给服务器；可以换成你自己的说法。修改后保持 2～4 个初始选项、最多一轮追问。
-
-### 3. 默契测验
-
-- [ ] **6 道示例题、每题 4 个选项、0～2 分、解析、四档称号与示例悄悄话**：[src/content/quiz.ts](./src/content/quiz.ts)  
-  分数、解锁阈值在 `src/lib/quiz.ts`。页面上的“示例题 / 待替换”说明在对应页面组件中。
+> 轻聊天 `/chat` 与默契测验 `/quiz` 已于 2026-12-20 下线，对应页面 / 内容 / 测试已删除，不再有自定义项；旧地址显示 404。下面的随机盲盒与今日话题仍然保留。
 
 ### 4. 随机盲盒
 
@@ -126,7 +118,7 @@
 ### 9. 公共空间与全站文案
 
 - [ ] **房间名称、图标、分类与说明**：[src/content/placeholders.ts](./src/content/placeholders.ts)  
-  书屋导览里的 14 个房间（五个角落 + 8 个后端房间 + 游戏角）和“正在布置”说明来源；改变名称不会自动改实际页面标题。
+  书屋导览里的 12 个房间（仍在的三个角落 mood / quiet / box + 8 个后端房间 + 游戏角）和“正在布置”说明来源；改变名称不会自动改实际页面标题。轻聊天与默契测验已下线，不在注册表里。
 - [ ] **站点名称、页头页脚、隐私提醒与固定说明**：`src/components/layout/`、`src/features/home/` 等组件中的文字。  
   这些不是示例数据，但属于想改成自己的风格时可以统一润色的产品文案。
 - [ ] **全站色彩 / 字体 / 圆角 / 阴影**：[src/styles/tokens.css](./src/styles/tokens.css) 与 [src/styles/globals.css](./src/styles/globals.css)  
@@ -169,11 +161,13 @@
 - [ ] **游戏里的图案与符号**：翻翻记忆的六对小插画/文字（`src/lib/games.ts` 的 `MEMORY_PAIRS`）；翻牌画面在 `src/features/games/MemoryGamePage.tsx`，当前是「荔 / 茶 / 书 / 灯 / 猫 / 信」的简化字图，不是图片文件。若换成插画需同时改 `MemoryCard` 的呈现和 `aria-label`。
 - [ ] **萤火灯与接荔枝的画面**：`src/features/games/CatchGamePage.tsx` 用 Canvas 画荔枝树、篮子与果子；`src/features/games/LanternsGamePage.tsx` 用 CSS 画灯阵。它们没有独立图片文件，换画面属于代码改造；可先发参考图。
 - [ ] **小屋榜公开昵称/成绩**：不需要预填示例。访客自愿上传后由数据库实时显示；昵称由访客自己填，请不要把真名或敏感信息写进任何默认值。管理员可在 `/admin/games` 隐藏、恢复或删除不当记录；游戏角没有假朋友、假分数或预置榜单。
-- [ ] **游戏角入口纸签**：书名/说明的注册来源在 `src/content/placeholders.ts` 的 `游戏角` 条目（与五个角落同一个注册表）；改名字不会自动改 `/games` 页面内标题，需要一起改 `GamesHomePage.tsx`。
+- [ ] **游戏角入口纸签**：书名/说明的注册来源在 `src/content/placeholders.ts` 的 `游戏角` 条目（与保留的三个角落同一个注册表）；改名字不会自动改 `/games` 页面内标题，需要一起改 `GamesHomePage.tsx`。
+- [x] **接荔枝五档速度与两张原图图标（2026-12-20 已完成）**：五档配置在 `src/content/games.ts` 的 `catchSpeedLevels`；图标来源原图为 `design/references/catch-fruit-icons-2026-12-20.jpg`，站内透明 PNG 为 `public/images/games/catch-lychee.png`（普通）与 `public/images/games/catch-gold.png`（金色）；已替换 Canvas 掉落物、预加载并有加载失败降级，不需要你再替换。
+- [ ] **若要换成自己的接荔枝图标**：给两张透明背景 PNG，普通和金色各一张，说明哪张是普通 / 金色；小荔枝会替换上述两张图并保持原始比例。五档速度倍率若有新玩法要求，另开需求，不直接改 DB 榜键。
 
 ## D. 当前明确是示例、不能当真实事实的内容
 
-- [ ] 小荔枝“会怎么想 / 怎么说”的段落在 `quiz.ts`、`lightChat.ts`、`moods.ts`、`mascot.ts` 都是示例文案，不能把它们当作小荔枝的真实经历或承诺。
+- [ ] 小荔枝“会怎么想 / 怎么说”的段落中仍在使用的 `moods.ts`、`mascot.ts` 等是示例文案，不能把它们当作小荔枝的真实经历或承诺。已下线的聊天 / 测验脚本和题库已删除。
 - [ ] `topics.ts` 的 7 个话题与 `postcards.ts` 的四张插画名 / 文案是阶段 5 示例。
 - [ ] `box.ts` 的 9 条与唯一一张 SVG 照片是阶段 3 示例；语音仅有占位文字，当前没有音频文件。
 - [ ] 任何“第 N 位朋友 / 第 N 次来访”之类没有真实数据库统计的数字都没有在页面中使用；以后若要加，必须使用真实计数。

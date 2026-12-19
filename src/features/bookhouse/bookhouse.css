@@ -368,6 +368,77 @@
     transform 0.25s ease;
 }
 
+/* 12 角落：常态只显示紧凑木牌（符号 + 功能名），说明仍只在悬停 / 键盘聚焦时展开。 */
+.bookhouse-hotspot__card {
+  top: 0;
+  left: 0;
+  right: auto;
+  width: 100%;
+  min-width: 0;
+  padding: 0.34rem 0.4rem 0.32rem;
+  border-radius: 0.72rem;
+}
+
+.bookhouse-hotspot--mood .bookhouse-hotspot__card,
+.bookhouse-hotspot--quiet .bookhouse-hotspot__card,
+.bookhouse-hotspot--box .bookhouse-hotspot__card {
+  top: 0;
+  left: 0;
+  right: auto;
+}
+
+.bookhouse-hotspot__top {
+  gap: 0.38rem;
+}
+
+.bookhouse-hotspot__glyph {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.bookhouse-hotspot__title {
+  font-size: clamp(0.7rem, 0.86vw, 0.86rem);
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.bookhouse-hotspot__arrow {
+  display: none;
+}
+
+.bookhouse-interior-error {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: auto;
+  padding: 1rem;
+  background: #fbf3df;
+  color: #30251d;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.bookhouse-interior-error-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem 0.6rem;
+  margin-top: 0.65rem;
+}
+
+.bookhouse-interior-retry {
+  min-height: 44px;
+  margin-top: 0.7rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid #9c866b;
+  border-radius: 0.7rem;
+  background: #fffaf0;
+  color: #315c46;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
 .bookhouse-hotspot:hover .bookhouse-hotspot__card,
 .bookhouse-hotspot:focus-visible .bookhouse-hotspot__card,
 .bookhouse-hotspot:focus-within .bookhouse-hotspot__card {
@@ -385,16 +456,6 @@
 .bookhouse-hotspot--quiet .bookhouse-hotspot__card {
   top: 7%;
   left: 16%;
-}
-
-.bookhouse-hotspot--chat .bookhouse-hotspot__card {
-  top: 2%;
-  left: 14%;
-}
-
-.bookhouse-hotspot--quiz .bookhouse-hotspot__card {
-  top: 11%;
-  right: 0;
 }
 
 .bookhouse-hotspot--box .bookhouse-hotspot__card {
@@ -859,3 +920,25 @@
     transform: none;
   }
 }
+
+/* 最终 12 角落紧凑木牌覆盖（放在末尾以压过旧三角落的定位规则）。 */
+.bookhouse-hotspot__card {
+  top: 0;
+  left: 0;
+  right: auto;
+  width: 100%;
+  min-width: 0;
+  padding: 0.34rem 0.4rem 0.32rem;
+  border-radius: 0.72rem;
+}
+.bookhouse-hotspot--mood .bookhouse-hotspot__card,
+.bookhouse-hotspot--quiet .bookhouse-hotspot__card,
+.bookhouse-hotspot--box .bookhouse-hotspot__card {
+  top: 0;
+  left: 0;
+  right: auto;
+}
+.bookhouse-hotspot__top { gap: 0.38rem; }
+.bookhouse-hotspot__glyph { width: 1.65rem; height: 1.65rem; border-radius: 0.5rem; font-size: 0.88rem; }
+.bookhouse-hotspot__title { font-size: clamp(0.7rem, 0.86vw, 0.86rem); line-height: 1.2; white-space: normal; }
+.bookhouse-hotspot__arrow { display: none; }

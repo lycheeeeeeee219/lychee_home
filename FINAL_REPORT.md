@@ -1,7 +1,7 @@
 # 小荔枝的夏日小屋｜最终交接
 
-> 日期：2026-12-19  
-> **线上地址：尚未部署，没有线上地址。** 本机没有 Vercel 账号 / 凭据、没有 Git、没有数据库命令行工具；阶段 8 的本地文档与预检已完成，真实上线和真实生产备份需要小荔枝按文档操作。
+> 日期：2026-12-20
+> 线上地址（2026-12-20 曾确认可访问）：<https://lycheehomeforlove.vercel.app/>。阶段 8 本地收尾：`/about` 小屋说明与隐私页面已完成、本地预检 26/26、完整浏览器回归 172/172；最新本地构建尚未由本轮推送到线上，真实线上最新版本验收与生产备份仍待确认。
 
 ## 各阶段状态
 
@@ -12,9 +12,9 @@
 | 5 今日话题 / 留言墙 / 明信片 / 审核 | 待小荔枝验收 |
 | 6 共同荔枝树 / 时空糖罐 / 对应后台 | 待小荔枝验收 |
 | 7 声音角落 / 彩蛋 / 纪念卡 / 内容维护 / 性能 | 待小荔枝验收 |
-| 8 上线、备份、交接 | **待验收（本地文档与预检完成，线上部署待小荔枝）** |
+| 8 上线、备份、交接 | **待验收（本地收尾与预检通过；最新线上部署 / 备份待确认）** |
 
-数据库迁移 `0001`～`0005` 已由小荔枝在本机 Supabase 项目执行。没有可用 Git，没有提交；测试记录全部清理，`admin_users` 只剩主人本人 1 行，Auth 只剩主人邮箱账号。**没有开始新阶段：阶段 8 是最后一阶段。**
+数据库迁移 `0001`～`0007` 已由小荔枝在本机 Supabase 项目执行；0007 五档榜已真实验收。测试记录全部清理，`admin_users` 只剩主人本人 1 行，Auth 只剩主人邮箱账号。**阶段 8 是最后一阶段。**
 
 ## 本地启动与验证
 
@@ -34,7 +34,7 @@ pnpm dev
 
 按 [DEPLOY.md](./DEPLOY.md) 从零操作：建 / 用 Supabase 项目 → 开启 Anonymous Sign-Ins、填线上 Site / Redirect URL → 按顺序执行 `0001`～`0005` → 主人邮箱登录一次并把 UUID 加入 `admin_users` → 把仓库推上 Git、Vercel 导入，设置两个公开变量 `VITE_SUPABASE_URL`、`VITE_SUPABASE_ANON_KEY`，Build `pnpm build`、Output `dist`、Node 22+ → 部署后验收。`vercel.json` 已配置 SPA rewrite，保证深链接刷新。不要把 `SUPABASE_SERVICE_ROLE_KEY` 填进任何 Vercel / `VITE_` 变量。
 
-线上验收至少要走一遍：首页 → 轻推木门 → 13 个入口；`/mood` 记心情；`/quiz` 答题；`/letters/new` 匿名写信 → `/letters` 看到 → 主人 `/admin/inbox` 回信 → 作者看到回信；`/admin/wall` 审核一条、`/admin/tree` 隐藏 / 恢复一颗、`/admin/capsules` 无偷看入口；刷新 `/admin`、`/letters/:id`、`/capsules` 深链接不 404；浏览器控制台无错误。通过后把真实线上地址补进本文与 README / PROGRESS。
+线上验收至少要走一遍：首页 → 轻推木门 → 当前保留的房间入口（三个角落 + 游戏角 + 8 个后端房间，旧 `/chat` `/quiz` 应为 404）；`/mood` 记心情；`/games/catch` 选五档接一局；`/letters/new` 匿名写信 → `/letters` 看到 → 主人 `/admin/inbox` 回信 → 作者看到回信；`/admin/wall` 审核一条、`/admin/tree` 隐藏 / 恢复一颗、`/admin/capsules` 无偷看入口；刷新 `/admin`、`/letters/:id`、`/capsules` 深链接不 404；浏览器控制台无错误。通过后把真实线上地址补进本文与 README / PROGRESS。
 
 ## 后台入口与以后最常做的 5 个操作
 

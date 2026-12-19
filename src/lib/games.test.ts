@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { lanternDifficultyConfig } from '../content/games'
+import { catchSpeedLevels, lanternDifficultyConfig } from '../content/games'
 import {
+  CATCH_DURATION_MS,
+  CATCH_SPEED_KEY,
   catchComboMultiplier,
   catchFallSpeed,
   catchPoints,
@@ -15,11 +17,13 @@ import {
   isLanternSolved,
   readGameBests,
   recordCatchBest,
+  readCatchSpeed,
   resolveMemoryMismatch,
   toggleLantern,
   writeGameBests,
   emptyGameBests,
   countLitLanterns,
+  writeCatchSpeed,
 } from './games'
 
 function seeded(seed: number) {
@@ -46,14 +50,49 @@ describe('接住一篮小甜：计分、连击与节奏', () => {
     expect(catchFallSpeed(120_000)).toBe(catchFallSpeed(60_000))
   })
 
+  it('五档倍率单调变快，同时作用于下落速度和出果间隔；一局仍是 60 秒', () => {
+    expect(catchSpeedLevels.map((level) => level.name)).toEqual(['慢悠悠', '轻风', '正好', '轻快', '飞快'])
+    expect(catchSpeedLevels.map((level) => level.multiplier)).toEqual([0.7, 1, 1.5, 1.75, 2.5])
+    expect(catchSpeedLevels[2].key).toBe('speed3')
+    expect(CATCH_DURATION_MS).toBe(60_000)
+    for (const elapsed of [0, 30_000, 60_000]) {
+      for (let index = 1; index < catchSpeedLevels.length; index += 1) {
+        expect(catchFallSpeed(elapsed, catchSpeedLevels[index].multiplier)).toBeGreaterThan(
+          catchFallSpeed(elapsed, catchSpeedLevels[index - 1].multiplier),
+        )
+        expect(catchSpawnIntervalMs(elapsed, catchSpeedLevels[index].multiplier)).toBeLessThan(
+          catchSpawnIntervalMs(elapsed, catchSpeedLevels[index - 1].multiplier),
+        )
+      }
+    }
+    // 轻风 1.00× 是原始速度；第 3 档「正好」默认 1.50×，第 5 档「飞快」2.50×。
+    expect(catchFallSpeed(30_000, 1)).toBe(185)
+    expect(catchFallSpeed(30_000, 1.5)).toBeCloseTo(185 * 1.5)
+    expect(catchFallSpeed(30_000, 2.5)).toBeCloseTo(185 * 2.5)
+    expect(catchSpawnIntervalMs(30_000, 2.5)).toBe(Math.round(685 / 2.5))
+  })
+
   it('本机最高分：分数优先、同分连击高优先，更差成绩不覆盖', () => {
     const old = { score: 30, maxCombo: 8, achievedAt: '2026-01-01T00:00:00.000Z' }
     expect(isBetterCatch({ ...old, score: 31 }, old)).toBe(true)
     expect(isBetterCatch({ ...old, score: 30, maxCombo: 9 }, old)).toBe(true)
     expect(isBetterCatch({ ...old, score: 30, maxCombo: 7 }, old)).toBe(false)
-    const result = recordCatchBest({ ...emptyGameBests(), catch: old }, { ...old, score: 29 })
-    expect(result.bests.catch).toEqual(old)
+    const result = recordCatchBest({ ...emptyGameBests(), catch: { speed3: old } }, 'speed3', { ...old, score: 29 })
+    expect(result.bests.catch.speed3).toEqual(old)
     expect(result.improved).toBe(false)
+  })
+
+  it('五档最佳分开保存和比较；低档高分不能冒充高档最佳', () => {
+    const low = { score: 400, maxCombo: 30, achievedAt: '2026-01-01T00:00:00.000Z' }
+    const high = { score: 120, maxCombo: 8, achievedAt: '2026-01-02T00:00:00.000Z' }
+    const first = recordCatchBest(emptyGameBests(), 'speed1', low)
+    const second = recordCatchBest(first.bests, 'speed5', high)
+    expect(second.bests.catch.speed1).toEqual(low)
+    expect(second.bests.catch.speed5).toEqual(high)
+    expect(second.bests.catch.speed3).toBeUndefined()
+    const worse = recordCatchBest(second.bests, 'speed5', { ...high, score: 119 })
+    expect(worse.improved).toBe(false)
+    expect(worse.bests.catch.speed5).toEqual(high)
   })
 })
 
@@ -130,7 +169,10 @@ describe('点亮萤火灯：翻转、可解生成与最佳步数', () => {
 
   it('版本化本机记录读写、损坏降级、清空只动游戏键', () => {
     localStorage.clear()
-    const bests = { ...emptyGameBests(), catch: { score: 12, maxCombo: 3, achievedAt: '2026-01-01T00:00:00.000Z' } }
+    const bests = {
+      ...emptyGameBests(),
+      catch: { speed3: { score: 12, maxCombo: 3, achievedAt: '2026-01-01T00:00:00.000Z' } },
+    }
     expect(writeGameBests(bests)).toBe(true)
     expect(readGameBests().catch).toEqual(bests.catch)
     localStorage.setItem(GAME_BESTS_KEY, '{oops')
@@ -138,5 +180,41 @@ describe('点亮萤火灯：翻转、可解生成与最佳步数', () => {
     localStorage.setItem('xlz-house:mood', 'keep-me')
     localStorage.removeItem(GAME_BESTS_KEY)
     expect(localStorage.getItem('xlz-house:mood')).toBe('keep-me')
+  })
+
+  it('旧版 v1 的 catch 单条最佳迁到 speed3，memory / lanterns 记录不丢', () => {
+    localStorage.clear()
+    const legacy = {
+      version: 1,
+      catch: { score: 33, maxCombo: 7, achievedAt: '2026-01-01T00:00:00.000Z' },
+      memory: { moves: 9, durationMs: 23000, achievedAt: '2026-01-02T00:00:00.000Z' },
+      lanterns: { '3x3': { moves: 4, durationMs: 8000, achievedAt: '2026-01-03T00:00:00.000Z' } },
+    }
+    localStorage.setItem(GAME_BESTS_KEY, JSON.stringify(legacy))
+    const migrated = readGameBests()
+    expect(migrated.version).toBe(2)
+    expect(migrated.catch.speed3).toEqual(legacy.catch)
+    expect(Object.keys(migrated.catch)).toEqual(['speed3'])
+    expect(migrated.memory).toEqual(legacy.memory)
+    expect(migrated.lanterns['3x3']).toEqual(legacy.lanterns['3x3'])
+    // 迁移不仅发生在内存里，也写回版本 2；其他游戏的数据不丢。
+    const persisted = JSON.parse(localStorage.getItem(GAME_BESTS_KEY) ?? 'null')
+    expect(persisted.version).toBe(2)
+    expect(persisted.catch.speed3.score).toBe(33)
+    expect(persisted.memory.moves).toBe(9)
+    expect(persisted.lanterns['3x3'].moves).toBe(4)
+  })
+
+  it('记住上次档位；档位记录损坏 / 不可用时回到第 3 档', () => {
+    localStorage.clear()
+    expect(readCatchSpeed()).toBe('speed3')
+    expect(writeCatchSpeed('speed5')).toBe(true)
+    expect(localStorage.getItem(CATCH_SPEED_KEY)).toBe('speed5')
+    expect(readCatchSpeed()).toBe('speed5')
+    localStorage.setItem(CATCH_SPEED_KEY, 'warp9')
+    expect(readCatchSpeed()).toBe('speed3')
+    localStorage.removeItem(CATCH_SPEED_KEY)
+    localStorage.setItem(GAME_BESTS_KEY, JSON.stringify({ version: 2, catch: { speed1: { score: 'oops' } }, memory: null }))
+    expect(readGameBests().catch).toEqual({})
   })
 })

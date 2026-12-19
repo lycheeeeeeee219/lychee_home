@@ -23,16 +23,26 @@ function watch(page, label) {
 }
 const hudText = async (page) => (await page.getByLabel('本局进度').innerText()).replace(/\s+/g, ' ').trim()
 const remaining = (text) => Number(text.match(/剩余 (\d+) 秒/)?.[1] ?? NaN)
-const fruitPixels = (page) => page.locator('canvas').evaluate((canvas) => {
-  const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data
-  let normal = 0
-  let gold = 0
-  for (let index = 0; index < data.length; index += 4) {
-    if (data[index] === 207 && data[index + 1] === 94 && data[index + 2] === 99) normal += 1
-    if (data[index] === 232 && data[index + 1] === 177 && data[index + 2] === 71) gold += 1
-  }
-  return { normal, gold }
-})
+const catchDrawStats = (page) => page.evaluate(() => ({
+  calls: window.__catchDrawCalls || 0,
+  sources: [...(window.__catchDrawSources || [])],
+}))
+async function installCatchProbe(page) {
+  await page.addInitScript(() => {
+    window.__catchDrawCalls = 0
+    window.__catchDrawSources = []
+    const original = CanvasRenderingContext2D.prototype.drawImage
+    CanvasRenderingContext2D.prototype.drawImage = function (...args) {
+      window.__catchDrawCalls += 1
+      const source = args[0]
+      if (source && typeof source === 'object' && typeof source.src === 'string') {
+        const name = source.src.split('/').pop()
+        if (name && !window.__catchDrawSources.includes(name)) window.__catchDrawSources.push(name)
+      }
+      return original.apply(this, args)
+    }
+  })
+}
 
 function toggleAt(board, size, index) {
   const row = Math.floor(index / size)
@@ -75,25 +85,37 @@ try {
   const catchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' })
   const catchPage = await catchContext.newPage()
   watch(catchPage, 'catch-390')
+  await installCatchProbe(catchPage)
   await catchPage.goto(`${baseURL}/games/catch`, { waitUntil: 'networkidle' })
   await catchPage.getByRole('heading', { level: 1, name: '接住一篮小甜' }).waitFor()
+  const speedRadios = catchPage.getByRole('radiogroup', { name: '接荔枝速度档位' }).getByRole('radio')
+  check((await speedRadios.count()) === 5, '准备界面有五个清楚的速度档位按钮')
+  check((await catchPage.getByRole('radio', { name: /第 3 档 正好 1\.50 倍/ }).getAttribute('aria-checked')) === 'true', '默认档位是第 3 档「正好」×1.50')
+  await catchPage.getByRole('radio', { name: /第 1 档 慢悠悠 0\.70 倍/ }).click()
+  check((await catchPage.getByText(/当前：第 1 档「慢悠悠」×0\.70/).count()) === 1, '可切到第 1 档「慢悠悠」×0.70，且显示档位说明')
+  await catchPage.reload({ waitUntil: 'networkidle' })
+  await catchPage.getByRole('heading', { level: 1, name: '接住一篮小甜' }).waitFor()
+  check((await catchPage.getByRole('radio', { name: /第 1 档 慢悠悠 0\.70 倍/ }).getAttribute('aria-checked')) === 'true', '刷新后仍记住上次选择的第 1 档')
+  await catchPage.getByRole('radio', { name: /第 3 档 正好 1\.50 倍/ }).click()
+  const hudBeforeCatch = await hudText(catchPage)
   const startButtons = catchPage.getByRole('button', { name: /开始接荔枝/ })
   check((await startButtons.count()) === 1, '390px 接荔枝只有一个明确的“开始接荔枝（60 秒）”按钮')
   check((await startButtons.first().innerText()).includes('60 秒') && (await startButtons.first().isVisible()), '开始按钮在画面上可见并写明 60 秒')
-  check((await hudText(catchPage)).includes('得分 0 连击 0 剩余 60 秒'), '开始前 HUD 显示得分 0、连击 0、剩余 60 秒')
+  check(hudBeforeCatch.includes('档位 正好 ×1.50') && hudBeforeCatch.includes('得分 0 连击 0 剩余 60 秒'), '开始前 HUD 显示当前档位「正好 ×1.50」、得分 0、连击 0、剩余 60 秒')
   await startButtons.first().click()
+  check(await speedRadios.evaluateAll((radios) => radios.every((radio) => radio.disabled)), '开始后五档选择器都被禁用，不能中途偷偷变速')
   await catchPage.waitForTimeout(1500)
   const hudAfterStart = await hudText(catchPage)
-  const pixelsAfterStart = await fruitPixels(catchPage)
+  const drawsAfterStart = await catchDrawStats(catchPage)
   check(remaining(hudAfterStart) < 60 && remaining(hudAfterStart) > 0, `开始后计时真实下降（1.5 秒后：${hudAfterStart}）`)
-  check(pixelsAfterStart.normal + pixelsAfterStart.gold > 100, `开始后画面真实出现下落的荔枝 / 金色荔枝像素（普通 ${pixelsAfterStart.normal}，金色 ${pixelsAfterStart.gold}）`)
+  check(drawsAfterStart.calls > 0 && drawsAfterStart.sources.some((name) => name === 'catch-lychee.png' || name === 'catch-gold.png'), `开始后 Canvas 真实用所给图标绘制掉落物（drawImage ${drawsAfterStart.calls} 次；${drawsAfterStart.sources.join('、')}）`)
 
   await catchPage.keyboard.press('Space')
   await catchPage.getByText('先歇一小会儿').waitFor({ state: 'visible' })
   const pausedHud = await hudText(catchPage)
-  const pausedPixels = await fruitPixels(catchPage)
+  const pausedDraws = await catchDrawStats(catchPage)
   await catchPage.waitForTimeout(900)
-  check((await hudText(catchPage)) === pausedHud && JSON.stringify(await fruitPixels(catchPage)) === JSON.stringify(pausedPixels), '空格暂停后遮罩出现，计时与掉落物位置都不再推进')
+  check((await hudText(catchPage)) === pausedHud && JSON.stringify(await catchDrawStats(catchPage)) === JSON.stringify(pausedDraws), '空格暂停后遮罩出现，计时与掉落物位置都不再推进')
   await catchPage.keyboard.press('Space')
   await catchPage.waitForTimeout(850)
   check((await catchPage.getByText('先歇一小会儿').count()) === 0 && remaining(await hudText(catchPage)) < remaining(pausedHud), '再按空格继续后遮罩消失、计时继续下降')
@@ -112,21 +134,48 @@ try {
   await catchPage.getByText('这一篮的收成', { exact: true }).waitFor({ state: 'visible', timeout: 70000 })
   const finishedHud = await hudText(catchPage)
   const finishedText = (await catchPage.locator('main').innerText()).replace(/\s+/g, ' ')
+  const finishedDraws = await catchDrawStats(catchPage)
   check(remaining(finishedHud) === 0 && finishedText.includes('这一篮的收成') && finishedText.includes('最高连击'), '60 秒结束后停止计时并显示本局得分、最高连击、本机最好 / 新纪录')
+  check(finishedDraws.sources.includes('catch-lychee.png') && finishedDraws.sources.includes('catch-gold.png'), `60 秒内普通与金色两种原图图标都实际被 Canvas 绘制（${finishedDraws.sources.join('、')}）`)
   check(
     (await catchPage.getByRole('button', { name: '再来一局' }).count()) === 1 &&
-      (await catchPage.getByRole('link', { name: '看看小屋榜' }).count()) >= 1 &&
+      (await catchPage.getByRole('link', { name: /看看.*小屋榜/ }).count()) >= 1 &&
       (await catchPage.getByRole('link', { name: /回到游戏角/ }).count()) >= 1,
     '结束后有再来一局、回到游戏角、看看小屋榜与底部回书屋入口',
   )
+  const finishedBoardHref = await catchPage.getByRole('link', { name: /看看「正好」小屋榜/ }).first().getAttribute('href')
+  check(
+    finishedBoardHref === '/games/leaderboard?game=catch&difficulty=speed3' &&
+      (await catchPage.getByText(/当前榜单：.*接住一篮小甜 · 正好（1\.50×）/).count()) >= 1,
+    '结束后“看看「正好」小屋榜”指向 speed3，上传面板也显示当前档位榜单（正好 1.50×）',
+  )
   const savedBest = await catchPage.evaluate(() => JSON.parse(localStorage.getItem('xlz-house:game-bests') ?? 'null'))
-  check(savedBest?.version === 1 && savedBest?.catch && Number.isInteger(savedBest.catch.score), '完整一局结束后写入版本化本机最佳记录 xlz-house:game-bests')
+  check(savedBest?.version === 2 && Number.isInteger(savedBest?.catch?.speed3?.score), '完整一局结束后写入版本 2 本机最佳记录，正好档保存在 catch.speed3')
   await catchPage.waitForTimeout(900)
   check((await hudText(catchPage)) === finishedHud, '结束后等待不再计时、不再计分（HUD 保持 0 秒）')
   await catchPage.getByRole('button', { name: '再来一局' }).click()
   await catchPage.getByRole('button', { name: '暂停' }).waitFor()
-  check((await hudText(catchPage)) === '得分 0 连击 0 剩余 60 秒' && (await catchPage.getByText('这一篮的收成', { exact: true }).count()) === 0, '再来一局清空本局 HUD / 结果并重新从 60 秒开始')
+  const restartedHud = await hudText(catchPage)
+  check(restartedHud.includes('档位 正好 ×1.50') && restartedHud.includes('得分 0 连击 0 剩余 60 秒') && (await catchPage.getByText('这一篮的收成', { exact: true }).count()) === 0, '再来一局清空本局 HUD / 结果并重新从 60 秒开始，沿用刚才的档位')
   await catchContext.close()
+
+  // 真浏览器对照：慢悠悠与飞快的实际绘制节奏（同样开始并等待约 3 秒）。
+  async function measureCatchRhythm(radioName) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'zh-CN' })
+    const page = await context.newPage()
+    await installCatchProbe(page)
+    await page.goto(`${baseURL}/games/catch`, { waitUntil: 'networkidle' })
+    await page.getByRole('heading', { level: 1, name: '接住一篮小甜' }).waitFor()
+    await page.getByRole('radio', { name: radioName }).click()
+    await page.getByRole('button', { name: /开始接荔枝/ }).click()
+    await page.waitForTimeout(3200)
+    const calls = await page.evaluate(() => window.__catchDrawCalls)
+    await context.close()
+    return calls
+  }
+  const slowRhythmCalls = await measureCatchRhythm(/第 1 档 慢悠悠 0\.70 倍/)
+  const fastRhythmCalls = await measureCatchRhythm(/第 5 档 飞快 2\.50 倍/)
+  check(fastRhythmCalls > slowRhythmCalls * 1.05, `第 5 档「飞快」的实际出果 / 下落绘制节奏快于第 1 档「慢悠悠」（3.2 秒内 drawImage 次数 ${fastRhythmCalls} > ${slowRhythmCalls}）`)
 
   // ── 减少动效：接荔枝仍可玩，开始按钮存在且不自动播放声音 ────────────────────
   const reducedContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', locale: 'zh-CN' })
@@ -167,7 +216,7 @@ try {
     const allDisabled = await afterGroup.getByRole('button').evaluateAll((buttons) => buttons.every((button) => button.disabled && button.getAttribute('aria-pressed') === 'true'))
     check(allDisabled, `${level.label} 全部点亮后灯阵锁住：每盏灯都显示亮且按钮 disabled`)
     const saved = await lanternPage.evaluate(() => JSON.parse(localStorage.getItem('xlz-house:game-bests') ?? 'null'))
-    check(saved?.version === 1 && saved?.lanterns?.[`${level.size}x${level.size}`]?.moves === moves.length, `${level.label} 完成后本机最佳步数按难度单独保存（${moves.length} 步）`)
+    check(saved?.version === 2 && saved?.lanterns?.[`${level.size}x${level.size}`]?.moves === moves.length, `${level.label} 完成后本机最佳步数按难度单独保存（${moves.length} 步）`)
     if (level.size === 3) {
       await lanternPage.getByRole('button', { name: '再点一盏新灯阵' }).click()
       await lanternPage.getByText('整片灯阵都亮了').waitFor({ state: 'detached', timeout: 4000 }).catch(() => {})

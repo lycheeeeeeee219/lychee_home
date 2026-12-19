@@ -1,6 +1,6 @@
 # 「小荔枝的夏日小屋」进度与验收
 
-> 最后更新：2026-12-19  
+> 最后更新：2026-12-20
 > 配套文档：[PROJECT.md](./PROJECT.md) · [DESIGN.md](./DESIGN.md)
 
 ## 状态说明
@@ -21,7 +21,7 @@
 | 5 | 今日话题、夸夸/话题留言墙和明信片墙 | 待验收 | 2026-12-19 真实 A/B/公开访客/临时管理员权限验收 16/16；真实浏览器端到端 21/21（提交、待审核隔离、通过 / 驳回 / 隐藏 / 删除）；失败 / 刷新草稿 / 重试 5/5；27 文件 133 项测试、131 模块构建、开发 / 生产各 177/177 浏览器验收通过 |
 | 6 | 共同荔枝树和时空糖罐 | 待验收 | 2026-12-19 真实权限验收 23/23（并发挂果子槽位与计数、A/B 隔离、管理员隐藏 / 删除、糖罐服务端解锁与受控读取、分享仍走审核）；真实浏览器端到端 10/10；30 文件 144 项测试、138 模块构建、配置模式开发 / 生产各 180/180 通过；阶段 7 尚未开始 |
 | 7 | 声音、彩蛋、纪念卡与体验打磨 | 待验收 | 2026-12-19 声音角落（本机合成雨声、点击播放、静音 / 音量记忆、切页暂停）、两个彩蛋、来访纪念卡（PNG / 复制）、管理员 `/admin/content` 盲盒 / 声音文字维护、13 个房间全开；33 文件 150 项测试、145 模块构建、开发 / 生产各 178/178、移动端 Lighthouse 性能 99 / 无障碍 100 / 最佳实践 100 / SEO 100；仍有非阻塞打磨项，等小荔枝确认 |
-| 8 | 上线、备份和交接 | 待验收（本地文档 / 预检完成，线上部署待小荔枝操作） | 已写 DEPLOY / CONTENT / PRIVACY / BACKUP、vercel.json SPA rewrite 与最终交接；上线前预检 14/14、阶段 7 最终生产 178/178、移动端 Lighthouse 99/100/100/100、33 文件 150 项测试、145 模块构建通过。**无 Vercel 账号 / 凭据、无 Git、无数据库命令行工具：尚未真实部署线上，也没有实际导出 / 恢复生产备份**。
+| 8 | 上线、备份和交接 | 待验收（本地收尾 / 预检通过；最新线上部署和生产备份待确认） | 2026-12-20 本地完成 `/about` 小屋说明与隐私页、页脚真实入口；阶段 8 本地预检 26/26、总浏览器回归 172/172、类型检查、30 文件 144 项测试、152 模块构建通过。真实线上地址 <https://lycheehomeforlove.vercel.app/> 曾确认可访问；最新本地构建尚未推送上线，生产备份/恢复未实际执行。 |
 
 ## 分阶段验收清单
 
@@ -417,3 +417,117 @@
 - 提交并推送：本地/远端 `main` 为 `75fc8f6`（`Fix catch game timing and verify game flows`），Vercel GitHub 状态显示 `lychee_home` 与 `lychee_home_for_love` 两个部署均 success；没有改旧阶段状态、没有改用户自定义 box.ts 的内容（保留在本地未提交变更中）。
 - 当前状态：**接荔枝已修复并有真实 60 秒完整一局证据；三档灯阵、减少动效 / 键盘路径通过；游戏角与小屋榜真实数据库和浏览器端到端均通过；待小荔枝验收。**
 
+## 体验优化｜接荔枝五档速度、替换原图图标、下线轻聊天与默契测验（2026-12-20，待验收；0007 迁移待执行）
+
+> 本轮不改无关功能、不改已有阶段 4～8 状态、不开始其他新功能；示例自定义内容仍保留。**新增的公开五档接荔枝榜迁移 0007 尚未执行，不能标为已验证。**
+
+### 一、接荔枝五档速度
+
+- `src/content/games.ts` 新增集中配置 `catchSpeedLevels`：`speed1` 慢悠悠 0.70×、`speed2` 轻风 1.00×、`speed3` 正好 1.50×（默认）、`speed4` 轻快 1.75×、`speed5` 飞快 2.50×（2026-12-20 按小荔枝反馈上调，speed1～speed5 榜键不变）；`GameDifficulty` / `gameBoards` 加入五个稳定内部榜键（不依赖显示名称）。
+- `catchFallSpeed(elapsedMs, multiplier)` 与 `catchSpawnIntervalMs(elapsedMs, multiplier)` 接收倍率：下落 ×倍率、出果间隔 ÷倍率；`CATCH_DURATION_MS` 仍为 60,000ms，计分、连击倍率、金色概率与操作不变。`spawnItem` 的横向间距扩大并重试 12 次，避免高速度下可辨识的掉落物重叠；生成与物理仍按游戏时间、独立于刷新率。
+- `CatchGamePage` 准备区新增五个带选中态、名称、档位和倍率的按钮（`role=radiogroup`）：开始前可自由切换并写 `xlz-house:catch-speed`；开始后五档全部禁用，暂停保持当前档位；结束 / 再来一局沿用当前档，刷新记住上次选择（损坏时回 speed3）。HUD、开始遮罩、暂停遮罩、结算区、侧边记录区和两个“看看小屋榜”入口都显示当前档位；上传面板显示当前榜单全名。
+- 本机 `xlz-house:game-bests` 升级为版本 2：`catch` 按 `speed1`～`speed5` 分别保存；`recordCatchBest` 新增 difficulty 参数；旧版 v1 的单条 catch 记录在 `readGameBests` 时无损迁到 `speed3` 并写回 v2，memory / lanterns 原样保留；损坏 / 未知版本降级为空记录，档位记录损坏回默认 speed3，均有单测。
+
+### 二、接荔枝原图图标
+
+- 采用小荔枝 2026-12-20 提供的 1920×1080 原图并保存在 `design/references/catch-fruit-icons-2026-12-20.jpg`；从原图左右主体裁出并去掉近白背景，输出透明 PNG：`public/images/games/catch-lychee.png`（普通，+1）、`public/images/games/catch-gold.png`（金色，+3）。只裁切 / 去背景，未重画、未改配色、未加额外水印；原图水印区域不在两张站内图标中。
+- `CatchGamePage` 用 `new Image()` 预加载两张本地图；准备遮罩展示两张原图图例（普通 +1 / 金色 +3）；开始按钮在图标加载中禁用；全部加载后 `drawImage` 按原宽高比居中绘制（普通宽 38、金色宽 46，不拉伸、不旋转、不裁切）。任意图片加载失败或过慢到错误时启用简化图形降级提示，游戏仍可玩；Canvas `aria-label` 同步说明两张图标的含义。
+
+### 三、公开榜五档与 0007 迁移
+
+- 新增 `supabase/migrations/0007_catch_speed_leaderboards.sql`（不改已执行的 0006）：先 drop 旧 CHECK，`update game_scores set difficulty='speed3' where game_key='catch' and difficulty='standard'`，再重建 board / metric CHECK；`create or replace` `submit_game_score`、`list_game_leaderboard`、`withdraw_game_score`、`admin_list_game_scores`，catch 合法难度改为 speed1～speed5，其他游戏合法榜 / 排序 / 权限不变；管理员列表增加合法筛选校验；保留原受保护 grants。
+- `GamesLeaderboardPage` 默认 catch → speed3，非法 / 缺省查询参数回 speed3；`GamesHomePage` 的接荔枝榜入口使用上次选择的档位；五档榜单独立显示、独立上传、独立撤回；新旧档互不混排。记忆和灯阵榜继续 standard / 3x3 / 4x4 / 5x5。
+- `scripts/verify-supabase-games.mjs` 已更新到 speed1 / speed3 / speed5 新键，并增加“旧 catch + standard 上传被拒”等断言；**但 0007 尚未执行，所以该新脚本未运行。** 本轮实测当前线上 Supabase：`list_game_leaderboard(catch, speed3)` 返回 400“未知的榜单”，旧 `standard` 仍返回 200 → 确认 0007 待执行。此前 0006 的数据库 31/31 是旧单榜的验收，不冒充五档验收。
+
+### 四、彻底下线轻聊天 / 默契测验
+
+- 移除路由与导入：`src/app/router.tsx` 的 `/chat`、`/quiz`（现在直接访问进入现有 404）：删除 `src/features/chat/`、`src/features/quiz/`、`src/content/lightChat.ts`、`src/content/quiz.ts`、`src/lib/chat.ts`、`src/lib/quiz.ts` 及对应测试与内容测试；未动独立的 `/topics` 今日话题、留言墙、随机盲盒和游戏角。
+- 从 `placeholders.ts` 的 `coreOpenRoomPaths`、`roomGroups` 删除 chat / quiz 房间；`bookhouseRooms.ts` 的类型与锚点只保留 mood / quiet / box 三项；`bookhouse.css` 删除 chat / quiz 热点样式；`BookhouseExperience` 的“五个角落”硬编码文案改为按实际保留角落的通用说法；`HomePage` 移除轻聊天说明。
+- 浏览器总验收脚本已更新：`ALL_ROOM_PATHS` 去掉 /chat /quiz（现在 12 个房间），书屋桌面热点 3 个、手机导览只有三个角落 + 其余房间；旧 `/chat` `/quiz` 新增 404 + 旧功能文案不出现断言；桌面 / 窄屏 / 弱动效 / 损坏存储 / 断网流程都去掉旧房间，未误删 /box 等保留功能。
+- 文档同步：`PROJECT.md`（路由表与功能地图）、`DESIGN.md`（三保留角落、旧锚点移除、图标来源与五档）、`README.md`、`CONTENT.md`、`PRIVACY.md`、`CUSTOMIZE_CHECKLIST.md`、`FINAL_REPORT.md`、`SETUP.md`、`DEPLOY.md`；历史 PROGRESS 段落未改，只在本文追加。
+
+### 五、实际命令与结果
+
+- `pnpm typecheck`：通过。
+- `pnpm test`：**30 个测试文件、141 项全部通过**（旧聊天/测验相关测试随功能删除，不冒充通过；新增五档倍率单调性、60 秒不变、按档位最佳、v1→v2 迁移不丢 memory/lanterns、档位记录损坏降级、旧路由 404、三保留角落等断言）。
+- `pnpm build`：**150 个模块**通过；主 JS 370.78 kB（gzip 116.21 kB）、CSS 68.31 kB（gzip 14.11 kB）。
+- `BASE_URL=http://127.0.0.1:4173 node scripts/verify-games-flows.mjs`：**43/43 通过**（`artifacts/qa/games-flows-browser.log`）。包含：五档存在 / 默认正好 / 切换慢悠悠刷新记住 / 开始后五档禁用；慢悠悠与飞快的实际绘制节奏对比（3.2 秒 drawImage 365 vs 159）；开始后计时下降、空格暂停稳定、继续、键盘 → / A / D；真实 60 秒结束后停表、两次点击原图图标都在 Canvas 实际绘制（catch-gold.png、catch-lychee.png）、结算入口指向 speed3；结束不再计分、再来一局沿用正好；减少动效；三档灯阵实际解出锁盘并各档保存 version 2 记录；记忆键盘 / 减少动效 / 重洗；全程 0 pageerror / console error。
+- `BASE_URL=http://127.0.0.1:4173 node scripts/verify-browser.mjs`：**172/172 通过**（`artifacts/qa/games-speed-remove-browser.log`）。旧测试 209 中与聊天/测验相关的成功断言已按要求移除（不是假装通过），补充 /chat /quiz 404 与 3 热点 / 12 房间检查；390 / 1440 / 320、三热点不重叠 / 不贴边、设备导览、旧地址 404、随机盲盒 / 游戏角 / 其他保留房间回归通过。
+- `BASE_URL=http://127.0.0.1:4173 node scripts/verify-games-browser.mjs`：**29/29 通过**（`artifacts/qa/games-browser-e2e.log`）。五档改动没有破坏记忆游戏完成 → 主动上传 → 另一浏览器看到 → 撤回 → 管理员隐藏 / 恢复 / 删除，以及 1440px 上传 / 撤回；仍使用真实 Supabase 和真实匿名 / 临时管理员会话，finally 清理测试数据。
+
+### 六、未验证 / 待主人执行（不要当作完成）
+
+- **请主人在 Supabase SQL Editor 执行 `supabase/migrations/0007_catch_speed_leaderboards.sql`**（位于已执行的 0006 之后，不要重跑 0006）。未执行前接荔枝公开五档榜上传 / 查看不可用，本机游戏 / 本机按档记录正常；当前实测旧 `standard` 榜仍可读，speed3 返回“未知的榜单”。
+- 在 0007 执行前，以下均未验证：真实数据库把旧 catch + standard 行迁到 speed3；真实 A / B 五档互不混排、每人每档唯一一条、差成绩不覆盖、A 不能改 / 撤回 B、非法 difficulty 被拒、公开不返回 user_id / 隐藏项、记忆 / 灯阵权限不回归；浏览器“结束后把当前档成绩上传到对应五档榜、旧经典成绩出现在 speed3 榜”的真实上传端到端。`scripts/verify-supabase-games.mjs` 已改好但等迁移后运行；不能把旧的 31/31 当作五档验收。
+- 本轮没有开始部署或阶段 8 的其他工作，也没有改旧阶段状态；待迁移执行后复验并等你验收。
+
+### 五档接荔枝倍率上调（2026-12-20，按小荔枝反馈，待验收）
+
+- 反馈：原倍率不够快。调整为：第 1 档慢悠悠 0.70×、第 2 档轻风 1.00×、第 3 档正好 1.50×（默认）、第 4 档轻快 1.75×、第 5 档飞快 2.50×；五个内部榜键 speed1～speed5 与 0007 数据库结构不变，因此无需重跑迁移。速度仅改 `src/content/games.ts` 的集中配置，`catchFallSpeed` / `catchSpawnIntervalMs` 与界面档位说明自动按新倍率工作。
+- 同步更新 `src/lib/games.test.ts`、`scripts/verify-games-flows.mjs`、`scripts/verify-games-catch-e2e.mjs`、`README.md`、`DESIGN.md` 中的倍率断言与说明；没有改其他功能 / 阶段状态。
+- 重新构建并复验：`pnpm typecheck` 通过；`pnpm test` **30 个文件 141 项通过**；`pnpm build` **150 个模块通过**（主 JS 370.78 kB / gzip 116.21 kB；CSS 68.31 kB / gzip 14.11 kB）。
+- `BASE_URL=http://127.0.0.1:4173 node scripts/verify-games-flows.mjs`：**43/43 通过**（`artifacts/qa/games-flows-browser.log`）。默认正好 1.50×，刷新记住慢悠悠，开始后五档禁用，60 秒完整结束、两种原图图标、三档灯阵等全部通过；慢悠悠与飞快同 3.2 秒的 drawImage 次数为 **158 vs 646**（飞快明显更密集）。
+- `BASE_URL=http://127.0.0.1:4173 node scripts/verify-games-catch-e2e.mjs`：**11/11 通过**（`artifacts/qa/games-catch-speed-e2e.log`）。新飞快 2.50× 实际完成 60 秒并主动上传，speed5 榜看到成绩与名次，speed3 / speed1 榜不混排，撤回后另一浏览器消失；测试数据清理完毕。
+- 0007 执行后的真实数据库验收仍为 **34/34 通过**（`artifacts/qa/games-supabase-verify-0007.log`）；本次倍率调整不改表或函数，无需重跑迁移。当前状态：**五档倍率已按反馈上调并复验通过，待小荔枝验收。**
+
+### 共同荔枝树新插画升级（2026-12-20，待验收）
+
+- 小荔枝当天提供成熟荔枝树新图（实际 1920×1080，16:9，非 4:5；右下有「即梦AI」水印）。按小荔枝确认：**保留 16:9 画幅，不硬裁成 4:5**；只对右下角水印做相邻草叶纹理局部修补，保留完整树冠 / 树根 / 构图。原图保存在 `design/references/tree-lychee-2026-12-20.jpg`；站内输出 `public/images/tree/tree-lychee-desktop-1600.webp`（1600×900）与 `public/images/tree/tree-lychee-mobile-800.webp`（800×450），不覆盖旧树文件（旧树保留为回退 SVG）。水印修复局部图 `artifacts/qa/tree-watermark-fixed-region.png`。
+- `src/features/tree/LycheeTree.tsx` 改为 16:9 新图 `<picture>`（桌面 1600 / 手机 ≤767px 取 800；`aria-hidden`、`alt=""`、width/height、eager/async decoding），保留 29 个固定槽位的 DOM 果子按钮、键盘可达、aria-label / aria-pressed、选中高亮与下方愿望面板；暖光自 13 颗（lush）、萤火自 22 颗（glow）出现；`prefers-reduced-motion` 关闭全部动画/过渡。
+- 旧 SVG 树提取为 `src/features/tree/TreeFallbackSvg.tsx`：图片加载中/失败时显示旧 SVG 回退与可读提示，失败不白屏、不裂图，提供“再试一次插画”按钮，果子仍可点。`tree.css` 改为 `aspect-ratio:16/9`（max-width 42rem）、围绕树根 50% 92% 缩放、固定 44px（桌面 48px）果子热区，以及少量不遮挡叶片的暖光 / 萤火叠层。
+- 坐标：`TREE_FRUIT_POSITIONS` 改为按新图叶片像素与新图 16:9 比例实测的 29 个固定百分比（slot1 45.4%,29.6%；全部点均落在叶片绿色像素内，避开天空、树干、草地）；叠加核对图 `artifacts/qa/tree-coordinate-overlay-green.png`。`TREE_STAGE_SCALES = [0.72, 0.84, 0.92, 0.97, 1]`，0 颗最小无果，之后每阶段只显示对应数量的固定槽位；所有坐标已按阶段缩放再次通过叶片像素密度检查。
+- 单元测试更新：slot1 期望 45.4/29.6，29 个坐标更严格限制在树冠中心区 x 20–80%、y<62%，新增五阶段缩放序列断言。
+- 实际验证：`pnpm typecheck` 通过；`pnpm test` **30 个文件 142 项通过**；`pnpm build` **151 个模块通过**（主 JS 370.78 kB / gzip 116.22 kB；TreePage JS 19.59 kB / gzip 7.07 kB；TreePage CSS 4.60 kB / gzip 1.53 kB）。
+- 新增 `scripts/verify-tree-visual.mjs`（本地预览 + 拦截假愿望数据，不写真实数据库）：**34/34 通过**（`artifacts/qa/tree-visual-browser.log`）。覆盖 390×844 / 1440×900 两视口的 0/1/5/13/22/29 颗阶段、阶段/按钮数/16:9/点击热区 ≥44px（390 44px、1440 48px）/无横向滚动、29 颗键盘聚焦+Enter 后选中显示真实愿望、图片失败旧 SVG 回退且 13 个按钮可点、减少动效 0 运行中动画、无未预期 console/page error；对应 12 张截图在 `artifacts/qa/tree-390-count-*.png` 与 `tree-1440-count-*.png`。
+- 本轮尚未继续：**用新的 16:9 / 9:16 书屋内景替换旧内景并接入 12 个场景热点**。小荔枝已补发功能—角落表格，映射范围已收到；内景两张有「即梦AI」水印，小荔枝已同意局部修补去水印，但内景素材去水印/尺寸导出、坐标实测与热点实现尚未开始，不能当作已完成。现行状态：**共同荔枝树新插画已完成并待验收；书屋内景 12 角落替换仍待做。**
+
+### 共同荔枝树追加：写实单簇荔枝素材 + 按真实愿望数量逐颗挂果（2026-12-20，待验收）
+
+- 按小荔枝新指示，树底图仍用无成熟红果的树图 A（已局部去水印的 16:9 版本），并从新提供的满果图 B `design/references/tree-lychees-full-2026-12-20.jpg` 取 4 个红色果实簇，裁掉多余空白、做透明椭圆柔和边缘，统一导出 160×160 透明 PNG：`public/images/tree/fruit-lychee-1.png`～`fruit-lychee-4.png`（每张约 45–49KB）；素材预览 `artifacts/qa/tree-fruit-sprites-preview.png`。原图 B 只作来源，不站内加载其水印。
+- `LycheeTree.tsx` 的 `.tree-fruit__dot` 内放真正 `<img>` 写实簇素材，保留原 CSS 圆点作 `<img>` onError 的降级。纯函数 `getTreeFruitSprite(slot)` 按 `(slot-1)%4` 稳定轮换 4 张；`getTreeFruitSpriteTransform(slot)` 给每 slot 固定旋转 `[-9,6,-4,11,2,-7][slot%6]` 与 0.94～1.04 视觉缩放；同一 slot 永远同素材/同姿势。按钮仍是真实 `<button>`，仅由 `fruits` 数据渲染：0 颗没有红果按钮、1 / 5 / 13 / 22 / 29 颗分别精确相同数量，无预渲染假果子；选中 `::after` 光圈独立，不改图标红果颜色；热区 390px 44px、1440px 48px 不变。
+- 调整 `tree.test.ts` 增加 4 张素材轮换 / 同 slot 稳定 / 相邻 slot 变换不同的纯函数断言。
+- 最终验证：`pnpm typecheck` 通过；`pnpm test` **30 个文件 143 项通过**；`pnpm build` **151 个模块通过**；`node scripts/verify-tree-visual.mjs` **38/38 通过**（`artifacts/qa/tree-visual-browser.log`）。在 390 / 1440 的 0/1/5/13/22/29 颗阶段、16:9 画布、按钮数=愿望数、热区≥44px、29 颗使用 4 张全部加载、转圈 / 缩放稳定、键盘选中第 29 颗并显示愿望、选中光圈、图片失败旧 SVG 回退、减少动效无动画、无横向滚动、无 pageerror / 非预期 console error 均通过。满树新截图覆盖 `artifacts/qa/tree-390-count-29.png`、`tree-1440-count-29.png` 等。
+- 未做 / 未验证：树心愿的真实数据库提交 / 修改 / 删除本轮未重新测试（业务、槽位、权限未改，视觉验收用拦截的测试愿望数据）；**书屋内景 16:9 / 9:16 新图去水印、WebP 导出、12 个热点按新图坐标接入、场景导览与相关回归仍未开始**（映射表已收到）。因此本轮树升级可先待验收，书屋 12 角落替换继续待做。
+
+### 共同荔枝树审美修正：卡通荔枝 + 均匀铺开（2026-12-20，待验收）
+
+- 小荔枝反馈“满树效果太丑、改成卡通、分散均匀一点”。已用 4 个原创透明卡通 SVG `public/images/tree/fruit-cartoon-1.svg`～`4.svg` 替换写实荔枝簇（写实 PNG 停用，不再站内引用）；每颗仍是真实 DOM `<button>`，4 个造型按 slot 稳定轮换、固定轻微旋转/缩放，选中光圈不改红色。
+- 29 个固定槽位按整片树冠重新均匀采样（最小视觉间距约 9.45%，覆盖 x18～80%、y13～71%），比上一版只聚在中央明显铺开；早期 1 / 5 / 13 颗的槽位仍在阶段缩放的叶片内。`TREE_STAGE_SCALES` 调整为 `[0.72, 0.84, 0.95, 0.97, 1]`；顶部 slot23 内收到 y13%，保证 44/48px 热区完整在画布内。
+- 复验：`pnpm typecheck` 通过；`pnpm test` **30 个文件 143 项通过**（更新 slot1=50%,38%、坐标铺开跨度断言、卡通素材路径断言、缩放序列）；`pnpm build` **151 个模块通过**；`node scripts/verify-tree-visual.mjs` **38/38 通过**。满树 390 / 1440 截图已更新：`artifacts/qa/tree-390-count-29.png`、`tree-1440-count-29.png`。树心愿真实数据库 CRUD 本轮未重测；内景 12 角落替换仍未开始。状态：**待小荔枝看这版满树效果；内景待继续。**
+
+### 共同荔枝树图标最终确认：小荔枝选定的单果荔枝（2026-12-20，待验收）
+
+- 按小荔枝最新指定，**选用其提供的 64×64 透明单果 PNG**：`design/references/tree-fruit-icon-user-2026-12-20.png`，站内 `public/images/tree/fruit-lychee-single.png`。`getTreeFruitSprite(slot)` 现在对所有 slot 都返回这一个路径；之前的 4 个自绘卡通 SVG 与写实簇 PNG 均停用、不再站内引用。
+- 明确“用户一次操作只添加一颗荔枝”：真实愿望每多一条，按钮与单果图标只多一个；没有多果簇。slot 仍固定决定坐标与轻微旋转/缩放（可复现），不改变数量。
+- 复验：`pnpm typecheck` 通过；`pnpm test` **30 个文件 143 项通过**（29 个 slot 均返回同一用户图标）；`pnpm build` **151 个模块通过**；`node scripts/verify-tree-visual.mjs` **38/38 通过**（29 个图标加载成功且唯一来源，44 / 48px 热区，选中光圈，图片失败回退，减少动效）。最终满树截图 `artifacts/qa/tree-390-count-29.png`、`tree-1440-count-29.png` 已更新。
+- 状态：等待小荔枝看最终单果版本；**内景 12 角落替换还未开始**。树心愿真实数据库 CRUD 本轮仍未重测（只改视觉素材，未改数据库/业务）。
+
+### 共同荔枝树单果图标可见性修正（2026-12-20，待验收）
+
+- 小荔枝反馈“根本没有变动、要原来位置加一颗单果小荔枝、协调好看”。排查：用户图标实际已加载，但旧 CSS 红色圆点底、2px 边框、内高光/阴影把果柄和绿叶盖住，视觉仍像普通红圆点。已移除加载成功时的旧圆点背景、边框、阴影与内高光，直接显示用户 PNG，果柄/绿叶清晰；图标视觉放大到 2.25rem（390）/2.5rem（桌面），加极细奶油色外晕，使其从深色叶片中跳出来但不过分覆盖树冠。图片失败时仍显示旧 CSS 圆点回退（`.tree-fruit--image-failed`）。
+- 热区仍为 44px（390）/ 48px（桌面），不变；所有 slot 继续只显示用户提供的一颗单果 PNG，一个愿望一颗。最终满树截图：`artifacts/qa/tree-390-count-29.png`、`tree-1440-count-29.png`、局部放大 `tree-1440-count-29-closeup.png`。
+- 复验：`pnpm typecheck` 通过；`pnpm test` 30 文件 **143 项通过**；`pnpm build` **151 个模块通过**；`node scripts/verify-tree-visual.mjs` **38/38 通过**。内景 12 角落替换仍未开始。
+
+### 共同荔枝树微调：单果再收小 + 粗糙小轮廓（2026-12-20，待验收）
+
+- 按“整体每个果实再收小一点，荔枝边缘加上粗糙小轮廓”：单果视觉尺寸再收到 1.9rem（390）/ 2.1rem（桌面），热区仍保持 44/48px；`public/images/tree/fruit-lychee-single.png` 从原 64×64 图标生成 192×192 透明版本，在外缘叠加 48 方向不等位移的凹凸深红小轮廓（#7e343d 左右），不改变果实主体和叶子。轮廓预览 `artifacts/qa/tree-fruit-outline-preview.png`。
+- 复验：`pnpm typecheck` 通过；`pnpm test` **30 文件 143 项通过**；`pnpm build` **151 个模块通过**；`node scripts/verify-tree-visual.mjs` **38/38 通过**；满树与局部截图已更新。内景 12 角落替换仍未开始。
+
+### 书屋内景 12 角落替换（2026-12-20，待验收）
+
+- 新素材：小荔枝给的新 16:9 桌面内景（1920×1080，`design/references/bookhouse-interior-12-2026-12-20.jpg`）和新 9:16 手机内景（1080×1920，`design/references/bookhouse-interior-mobile-12-2026-12-20.jpg`），右下「即梦AI」水印按小荔枝同意只做局部亮色笔画 inpainting（`*-clean.png`、核对图 `artifacts/qa/interior-*-clean-check.png`），保留家具、树冠、地板。导出新 WebP 且不覆盖旧图：桌面 `public/images/bookhouse-interior-12-2000.webp`（2000w，506KB）/`bookhouse-interior-12-1200.webp`（1200w，232KB）；手机 `bookhouse-interior-12-mobile-810.webp`（810×1440）/`bookhouse-interior-12-mobile-405.webp`（405×720）。外景图未改。
+- `bookhouseRooms.ts` 扩展到 **12 个 placement / 12 个热点**（按给定表格内收校准）：capsules 9.5/8.5/21/15；mood 11.5/29.5/14/27；letters 2.5/30.5/8/26；quiet 29.5/35.5/12/28；tree 43.5/14.5/12/53；topics 57.5/42.5/8/23；sounds 66.5/40.5/12/23；wall 62.5/9.5/20/20；postcards 85/25.5/12.5/35；card 7.5/70.5/19/22；games 30.5/69.5/17/23；box 51.5/71.5/15/21（均为 left/top/width/height %）。每个 DOM 链接实际矩形都在舞台内、无重叠（QA 用 getBoundingClientRect 测），且 1440 下 ≥44px。Tab 参观顺序按上表，第一个是时空糖罐 /capsules。
+- `BookhouseExperience.tsx` 用同一 `featuredRooms` 渲染 12 个桌面热点和 12 条手机导览，真实路由/状态保留；`pendingRooms`/`extraOpenRooms` 逻辑保留但当前配置下为空，桌面没有重复“其他房间 / 还有 X 间”入口。旧 chat/quiz 不回归。
+- 热点常态为紧凑木牌（符号+功能名，最多两行），悬停/键盘聚焦才展开说明/状态；旧三角落特定 top/left 覆盖已清除。`BookhouseImage` 增加 `attempt` 重试与 `onStatusChange`：内景失败显示完整 12 房间文字导览 + “再试一次内景图”，并在 error 时隐藏桌面热点防错位；手机导览一直可用。外景与既有交互不动。
+- 文档更新：`DESIGN.md` 追加 11.14（实际坐标表、素材来源/尺寸、交互/降级），README/CONTENT 追加体验优化说明；旧阶段记录未改。
+- 实际验证：`pnpm typecheck` 通过；`pnpm test` **30 文件 143 项通过**（更新三角落/待布置测试为 12 热点、12 条导览、路径唯一）；`pnpm build` **151 模块通过**；`node scripts/verify-browser.mjs` **172/172 通过**（日志 `artifacts/qa/bookhouse12-browser.log`）。覆盖 1440×900 与 390×844 新图/12 热点几何与路由、不重叠/不贴边/44px、无重复入口、手机 12 项导览、键盘第一入口 /capsules ENTER、悬停/焦点展开、失败文字导览与重试、亮/暗主题 axe、旧功能回归与旧 /chat /quiz 404。
+- 预览与截图：`http://127.0.0.1:4173/`（点轻推木门）；`artifacts/qa/desktop-interior-1440.png`、`mobile-interior-390.png`、`mobile-directory-390.png`。**待小荔枝验收**；未改业务、权限、数据库或阶段状态，未开始阶段 8 部署。
+
+### 阶段 8｜本地收尾：小屋说明与隐私页 + 上线预检（2026-12-20，待验收）
+
+- 小荔枝说“通过，开始阶段 8”。本轮完成阶段 8 还缺的公开页面 `/about`“小屋说明与隐私”：`src/features/about/AboutPage.tsx`，懒加载路由加入 `router.tsx`；页脚 `/about` 链接去掉“（正在布置）”。页面用朋友能读懂的话说明匿名身份、信件/公开内容/荔枝树/糖罐的可见范围、只在本机 local storage 的内容、管理员可见与不可见范围、如何删除、数据所在与免费云服务提醒、五档小屋榜公开内容与撤回限制。以前 `aboutPlaceholder` 已从占位页数组移除，不再经过 ComingSoon。
+- 测试：新增 `/about` 路由测试和页脚链接测试；`pnpm typecheck` 通过；`pnpm test` **30 个文件 144 项通过**；`pnpm build` **152 个模块通过**（主 JS 372.07 kB / gzip 116.60 kB；CSS 69.64 kB / gzip 14.37 kB）。
+- 新增 `scripts/verify-stage8.mjs`：**本地预检 26/26 通过**（`artifacts/qa/stage8-local-preflight.log`）——交接文件存在、`vercel.json` SPA rewrite、dist 64 个文件、无 `.map`、文本资源无 `SUPABASE_SERVICE_ROLE_KEY` / service_role key、有 `robots.txt`、`index.html` 保留外景 LCP 预加载；1440×900 与 390×844 直接打开 `/about` 成功，6+ 说明段落、匿名身份与五档规则、页脚真实链接、无“正在布置”、无横向滚动、无 console/page error；截图 `artifacts/qa/stage8-about-1440.png`、`stage8-about-390.png`。
+- 最终生产预览总回归 `node scripts/verify-browser.mjs`：**172/172 通过**（`artifacts/qa/stage8-final-browser.log`），既有 12 角落书屋、游戏角、旧地址 404 与保留功能均未回归。
+- 文档更新：README 阶段状态与房间/树说明、DEPLOY 顶部真实地址与迁移列表、PRIVACY 的 0007 已执行、FINAL_REPORT 顶部真实地址/状态、PROGRESS 状态表与本段；无迁移改动、无数据库/权限改动、无新功能。
+- **未完成 / 待真实环境确认：**（1）真实线上最新版本：本机当前 `curl` 到 `https://lycheehomeforlove.vercel.app/` 与 `github.com` 均连接超时，未能通过网络推送并触发 Vercel；此前（2026-12-20）该地址和 Vercel 部署曾确认可访问，但最新本地构建未确认上线。（2）真实生产数据库备份与恢复演练仍未执行（本机无数据库密码 / `pg_dump`，需按 BACKUP.md 在 Supabase 控制台操作）。（3）线上 magic link / 域名回调 / 深链接在最新构建上的复验需等推送部署后完成。不得把本地 172/172、预检 26/26 冒充真实线上验收。阶段 8 保持**待验收**，等小荔枝完成/确认真实上线与备份。

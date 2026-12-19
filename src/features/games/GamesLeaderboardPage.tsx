@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { BookhouseBackLink } from '../../components/layout/BookhouseBackLink'
 import { Button, Dialog } from '../../components/ui'
 import {
+  DEFAULT_CATCH_DIFFICULTY,
   gameBoards,
   getGameBoard,
   isGameBoard,
@@ -26,10 +27,11 @@ export function GamesLeaderboardPage() {
   usePageTitle('小屋榜')
   const [searchParams, setSearchParams] = useSearchParams()
   const rawGame = searchParams.get('game') ?? 'catch'
-  const rawDifficulty = searchParams.get('difficulty') ?? (rawGame === 'lanterns' ? '3x3' : 'standard')
+  const rawDifficulty = searchParams.get('difficulty') ??
+    (rawGame === 'catch' ? DEFAULT_CATCH_DIFFICULTY : rawGame === 'lanterns' ? '3x3' : 'standard')
   const valid = isGameBoard(rawGame, rawDifficulty)
   const gameKey = (valid ? rawGame : 'catch') as GameKey
-  const difficulty = (valid ? rawDifficulty : 'standard') as GameDifficulty
+  const difficulty = (valid ? rawDifficulty : DEFAULT_CATCH_DIFFICULTY) as GameDifficulty
   const board = getGameBoard(gameKey, difficulty)
   const { supabase, user, loading } = useSupabaseSession()
   const [response, setResponse] = useState<LeaderboardResponse | null>(null)

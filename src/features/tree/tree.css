@@ -1,10 +1,48 @@
 .tree-canvas {
   position: relative;
   width: 100%;
-  max-width: 30rem;
-  aspect-ratio: 480 / 520;
+  max-width: 42rem;
+  aspect-ratio: 16 / 9;
   margin-inline: auto;
   isolation: isolate;
+}
+
+.tree-image-stage,
+.tree-fallback-stage {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 92%;
+  transition: transform 0.45s ease;
+}
+
+.tree-image-stage picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tree-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 18px;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.tree-photo.is-ready {
+  opacity: 1;
+}
+
+.tree-fallback-stage {
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(250, 242, 219, 0.75), rgba(238, 236, 211, 0.55));
+}
+
+.tree-fallback-stage .tree-illustration {
+  opacity: 0.78;
 }
 
 .tree-illustration {
@@ -21,8 +59,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.65rem;
-  height: 2.65rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -33,28 +71,51 @@
 }
 
 .tree-fruit__dot {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.85rem;
-  height: 1.85rem;
-  border: 2px solid rgba(116, 49, 57, 0.55);
-  border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%;
-  background: radial-gradient(circle at 34% 30%, #f08a7c 0%, #d45d63 48%, #ad424f 100%);
-  box-shadow:
-    0 3px 0 rgba(93, 44, 47, 0.35),
-    0 6px 12px rgba(50, 29, 27, 0.22);
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 999px;
+  background: transparent;
   transition:
     transform 0.16s ease,
     box-shadow 0.16s ease;
 }
 
+.tree-fruit__photo {
+  position: absolute;
+  inset: -4%;
+  z-index: 1;
+  width: 108%;
+  height: 108%;
+  object-fit: contain;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 0 0.8px rgba(255, 250, 228, 0.95))
+    drop-shadow(0 2px 2px rgba(60, 30, 20, 0.28));
+}
+
 .tree-fruit__shine {
+  display: none;
   width: 0.42rem;
   height: 0.3rem;
   border-radius: 999px;
   background: rgba(255, 236, 211, 0.72);
   transform: rotate(-30deg) translate(-0.28rem, -0.26rem);
+}
+
+.tree-fruit--image-failed .tree-fruit__dot {
+  border: 2px solid rgba(116, 49, 57, 0.55);
+  background: radial-gradient(circle at 34% 30%, #f08a7c 0%, #d45d63 48%, #ad424f 100%);
+  box-shadow:
+    0 3px 0 rgba(93, 44, 47, 0.35),
+    0 6px 12px rgba(50, 29, 27, 0.22);
+}
+
+.tree-fruit--image-failed .tree-fruit__shine {
+  display: block;
 }
 
 .tree-fruit:hover .tree-fruit__dot {
@@ -63,12 +124,29 @@
 
 .tree-fruit[aria-pressed='true'] .tree-fruit__dot {
   border-color: #fff7e1;
+  background: transparent;
+  box-shadow: none;
+  transform: scale(1.12);
+}
+
+.tree-fruit--image-failed[aria-pressed='true'] .tree-fruit__dot {
   background: radial-gradient(circle at 34% 30%, #ffb18f 0%, #dc6c70 48%, #a94050 100%);
   box-shadow:
     0 0 0 4px #406552,
     0 0 0 7px rgba(255, 244, 210, 0.9),
     0 0 20px rgba(255, 218, 130, 0.75);
-  transform: scale(1.12);
+}
+
+.tree-fruit[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border: 2px solid #fff7e1;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 3px #406552,
+    0 0 14px rgba(255, 218, 130, 0.75);
 }
 
 .tree-fruit:focus-visible {
@@ -89,6 +167,78 @@
   font-size: 0.7rem;
   line-height: 1.6;
   letter-spacing: 0.04em;
+}
+
+.tree-image-note,
+.tree-image-error {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.45rem;
+  z-index: 4;
+  max-width: min(32rem, calc(100% - 1rem));
+  border: 1px solid rgba(78, 94, 66, 0.3);
+  border-radius: 12px;
+  background: rgba(250, 246, 230, 0.94);
+  padding: 0.35rem 0.65rem;
+  color: #3e4e3e;
+  font-size: 0.72rem;
+  line-height: 1.65;
+}
+
+.tree-image-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.65rem;
+}
+
+.tree-image-error button {
+  min-height: 2.75rem;
+  border: 1px solid var(--xlz-color-line-strong, #b9ad96);
+  border-radius: 10px;
+  background: #fffaf0;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.75rem;
+  color: #315c46;
+  cursor: pointer;
+}
+
+.tree-photo-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 18px;
+  background: radial-gradient(circle at 52% 38%, rgba(255, 221, 142, 0.3), rgba(255, 226, 162, 0.09) 38%, transparent 68%);
+  animation: tree-photo-glow-breathe 6s ease-in-out infinite;
+}
+
+.tree-photo-fireflies {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.tree-photo-fireflies span {
+  position: absolute;
+  width: 0.28rem;
+  height: 0.28rem;
+  border-radius: 999px;
+  background: #ffe6a2;
+  box-shadow: 0 0 0.6rem rgba(255, 226, 162, 0.85);
+  animation: tree-firefly-twinkle 4.5s ease-in-out infinite;
+}
+
+.tree-photo-fireflies span:nth-child(1) { left: 22%; top: 20%; animation-delay: -0.4s; }
+.tree-photo-fireflies span:nth-child(2) { left: 76%; top: 24%; animation-delay: -1.7s; }
+.tree-photo-fireflies span:nth-child(3) { left: 84%; top: 57%; animation-delay: -2.6s; }
+.tree-photo-fireflies span:nth-child(4) { left: 17%; top: 63%; animation-delay: -1.1s; }
+.tree-photo-fireflies span:nth-child(5) { left: 66%; top: 12%; animation-delay: -3.2s; }
+
+@keyframes tree-photo-glow-breathe {
+  0%, 100% { opacity: 0.72; transform: scale(0.970); }
+  50% { opacity: 1; transform: scale(1.015); }
 }
 
 .tree-glow-halo {
@@ -144,35 +294,41 @@
 
 @media (min-width: 640px) {
   .tree-fruit {
-    width: 2.9rem;
-    height: 2.9rem;
+    width: 3rem;
+    height: 3rem;
   }
 
   .tree-fruit__dot {
-    width: 2.05rem;
-    height: 2.05rem;
+    width: 2.1rem;
+    height: 2.1rem;
   }
 }
 
 @media (max-width: 370px) {
   .tree-fruit {
-    width: 2.4rem;
-    height: 2.4rem;
+    width: 2.75rem;
+    height: 2.75rem;
   }
 
   .tree-fruit__dot {
-    width: 1.6rem;
-    height: 1.6rem;
+    width: 1.9rem;
+    height: 1.9rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tree-glow-halo,
-  .tree-firefly {
+  .tree-firefly,
+  .tree-photo-glow,
+  .tree-photo-fireflies span {
     animation: none !important;
   }
 
-  .tree-fruit__dot {
+  .tree-fruit__dot,
+  .tree-fruit__photo,
+  .tree-image-stage,
+  .tree-fallback-stage,
+  .tree-photo {
     transition: none;
   }
 }

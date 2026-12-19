@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BookhouseBackLink } from '../../components/layout/BookhouseBackLink'
 import { Button, buttonClassName, Dialog } from '../../components/ui'
-import { gameConfigs, lanternDifficultyConfig, type GameKey } from '../../content/games'
-import { clearGameBests, readGameBests, type GameBests } from '../../lib/games'
+import { catchSpeedLevels, gameConfigs, lanternDifficultyConfig, type GameKey } from '../../content/games'
+import { clearGameBests, readCatchSpeed, readGameBests, type GameBests } from '../../lib/games'
 import { formatDuration } from '../../lib/leaderboard'
 import { usePageTitle } from '../../lib/usePageTitle'
 import { gameLeaderboardHref } from './GamesShared'
@@ -55,7 +55,12 @@ function GameStandArt({ gameKey }: { gameKey: GameKey }) {
 }
 
 function localBestLine(key: GameKey, bests: GameBests): string {
-  if (key === 'catch') return bests.catch ? `${bests.catch.score} 分 · 最高连击 ${bests.catch.maxCombo}` : '本机还没有记录'
+  if (key === 'catch') {
+    const parts = catchSpeedLevels
+      .map((speed) => bests.catch[speed.key] ? `${speed.name} ${bests.catch[speed.key]!.score} 分` : null)
+      .filter(Boolean)
+    return parts.length > 0 ? parts.join(' · ') : '本机还没有记录'
+  }
   if (key === 'memory') return bests.memory ? `${bests.memory.moves} 步 · ${formatDuration(bests.memory.durationMs)}` : '本机还没有记录'
   const parts = lanternDifficultyConfig
     .map((level) => bests.lanterns[level.key] ? `${level.place} ${bests.lanterns[level.key]!.moves} 步` : null)
@@ -98,7 +103,11 @@ export function GamesHomePage() {
 
         <section aria-label="三个小游戏展台" className="mt-7 grid gap-6 lg:grid-cols-3">
           {gameConfigs.map((game, index) => {
-            const boardHref = game.key === 'lanterns' ? gameLeaderboardHref('lanterns', '3x3') : gameLeaderboardHref(game.key, 'standard')
+            const boardHref = game.key === 'catch'
+              ? gameLeaderboardHref('catch', readCatchSpeed())
+              : game.key === 'lanterns'
+                ? gameLeaderboardHref('lanterns', '3x3')
+                : gameLeaderboardHref(game.key, 'standard')
             return (
               <article key={game.key} className={`flex flex-col overflow-hidden rounded-card border border-line bg-paper shadow-paper ${index === 1 ? 'lg:mt-5' : ''}`}>
                 <div className={`bg-gradient-to-br p-4 ${toneFrame[game.key]}`}>

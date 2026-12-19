@@ -3,11 +3,9 @@ import { Route, Routes } from 'react-router-dom'
 import { AppShell } from '../components/layout/AppShell'
 import { placeholderPages } from '../content/placeholders'
 import { BoxPage } from '../features/box/BoxPage'
-import { ChatPage } from '../features/chat/ChatPage'
 import { HomePage } from '../features/home/HomePage'
 import { MoodPage } from '../features/mood/MoodPage'
 import { QuietPage } from '../features/quiet/QuietPage'
-import { QuizPage } from '../features/quiz/QuizPage'
 import { ComingSoonPage } from '../pages/ComingSoonPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 
@@ -120,6 +118,11 @@ const AdminGamesPage = lazy(() =>
     default: module.AdminGamesPage,
   })),
 )
+const AboutPage = lazy(() =>
+  import('../features/about/AboutPage').then((module) => ({
+    default: module.AboutPage,
+  })),
+)
 
 function LazyRoute({ children }: { children: ReactNode }) {
   return (
@@ -144,8 +147,6 @@ export function AppRoutes() {
         <Route index element={<HomePage />} />
         <Route path="mood" element={<MoodPage />} />
         <Route path="quiet" element={<QuietPage />} />
-        <Route path="chat" element={<ChatPage />} />
-        <Route path="quiz" element={<QuizPage />} />
         <Route path="box" element={<BoxPage />} />
         <Route
           path="letters"
@@ -280,6 +281,14 @@ export function AppRoutes() {
           element={
             <LazyRoute>
               <GamesLeaderboardPage />
+            </LazyRoute>
+          }
+        />
+        <Route
+          path="about"
+          element={
+            <LazyRoute>
+              <AboutPage />
             </LazyRoute>
           }
         />

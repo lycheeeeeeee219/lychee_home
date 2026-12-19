@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { BookhouseBackLink } from '../../components/layout/BookhouseBackLink'
 import { buttonClassName } from '../../components/ui'
-import type { GameDifficulty, GameKey } from '../../content/games'
+import { getGameBoard, type GameDifficulty, type GameKey } from '../../content/games'
 import { readVisitorMemory } from '../../lib/storage'
 import {
   describeBackendError,
@@ -136,6 +136,9 @@ export function LeaderboardUploadPanel({
     <section aria-label="小屋榜成绩上传" className="mt-5 rounded-[18px] border border-line bg-paper-deep p-4 sm:p-5">
       <p className="text-sm leading-6 font-medium text-leaf">小屋榜（自愿上传）</p>
       <h3 className="mt-1 font-display text-xl leading-snug font-semibold text-ink">愿意的话，把这份成绩挂在公开榜上</h3>
+      <p className="mt-1 text-sm leading-7 text-ink">
+        当前榜单：<strong className="font-medium">{getGameBoard(gameKey, difficulty)?.label ?? '小屋榜'}</strong>
+      </p>
       <p className="mt-2 text-sm leading-7 text-muted">
         上传后所有来小屋的访客都能看到：<strong className="font-medium text-ink">昵称、{gameKey === 'catch' ? '分数与最高连击' : '步数与用时'}、所在榜单，以及大致获得时间</strong>。请不要用真名或敏感信息；小屋不会显示邮箱、手机号、定位或设备信息。这只是朋友间的轻量娱乐榜，成绩由你自己的浏览器上报。
       </p>

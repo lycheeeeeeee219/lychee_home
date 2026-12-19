@@ -1,6 +1,26 @@
 export type GameKey = 'catch' | 'memory' | 'lanterns'
 export type LanternDifficulty = '3x3' | '4x4' | '5x5'
-export type GameDifficulty = 'standard' | LanternDifficulty
+export type CatchDifficulty = 'speed1' | 'speed2' | 'speed3' | 'speed4' | 'speed5'
+export type GameDifficulty = 'standard' | LanternDifficulty | CatchDifficulty
+
+export interface CatchSpeedConfig {
+  key: CatchDifficulty
+  level: 1 | 2 | 3 | 4 | 5
+  name: string
+  multiplier: number
+  hint: string
+}
+
+/** 五档接荔枝的唯一速度来源：倍率同时作用于下落速度和出果频率；60 秒一局不变。 */
+export const catchSpeedLevels: ReadonlyArray<CatchSpeedConfig> = [
+  { key: 'speed1', level: 1, name: '慢悠悠', multiplier: 0.7, hint: '最从容，适合第一次接' },
+  { key: 'speed2', level: 2, name: '轻风', multiplier: 1, hint: '稳稳的原始节奏' },
+  { key: 'speed3', level: 3, name: '正好', multiplier: 1.5, hint: '默认档位，更快一些' },
+  { key: 'speed4', level: 4, name: '轻快', multiplier: 1.75, hint: '果子更勤快一点' },
+  { key: 'speed5', level: 5, name: '飞快', multiplier: 2.5, hint: '最快的一档，追分吧' },
+]
+
+export const DEFAULT_CATCH_DIFFICULTY: CatchDifficulty = 'speed3'
 
 export interface GameConfig {
   key: GameKey
@@ -53,15 +73,15 @@ export interface GameBoardConfig {
 }
 
 export const gameBoards: readonly GameBoardConfig[] = [
-  {
-    id: 'catch:standard',
+  ...catchSpeedLevels.map((speed): GameBoardConfig => ({
+    id: `catch:${speed.key}`,
     gameKey: 'catch',
-    difficulty: 'standard',
-    label: '接住一篮小甜',
-    shortLabel: '接荔枝',
+    difficulty: speed.key,
+    label: `接住一篮小甜 · ${speed.name}（${speed.multiplier.toFixed(2)}×）`,
+    shortLabel: `接荔枝·${speed.name}`,
     metricLabel: '分数',
-    metricHint: '分数高在前；同分看最高连击；仍相同看更早达到',
-  },
+    metricHint: '同档内分数高在前；同分看最高连击；仍相同看更早达到',
+  })),
   {
     id: 'memory:standard',
     gameKey: 'memory',
@@ -134,4 +154,8 @@ export function getBoardId(gameKey: string, difficulty: string): string {
 
 export function getLanternConfig(difficulty: string) {
   return lanternDifficultyConfig.find((level) => level.key === difficulty) ?? lanternDifficultyConfig[0]
+}
+
+export function getCatchSpeedConfig(difficulty: string): CatchSpeedConfig {
+  return catchSpeedLevels.find((level) => level.key === difficulty) ?? catchSpeedLevels[2]
 }

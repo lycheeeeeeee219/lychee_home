@@ -54,11 +54,11 @@ const BOOKHOUSE_IMAGES: Record<
     alt: '初夏傍晚，一棵结满荔枝的大树环抱两层木书屋，书页形的屋顶下，正门透出暖黄灯光，石阶通向屋前。',
   },
   interior: {
-    small: '/images/bookhouse-interior-1200.webp',
-    large: '/images/bookhouse-interior-2000.webp',
-    mobileSmall: '/images/bookhouse-interior-mobile-405.webp',
-    mobileLarge: '/images/bookhouse-interior-mobile-810.webp',
-    alt: '木书屋室内剖面：左边窗下是放着玻璃心情罐的软垫长椅和藤椅，中间地毯上摆着矮茶几和摊开的书，右边是书桌，右前方藤编小推车装着缎带礼盒。',
+    small: '/images/bookhouse-interior-12-1200.webp',
+    large: '/images/bookhouse-interior-12-2000.webp',
+    mobileSmall: '/images/bookhouse-interior-12-mobile-405.webp',
+    mobileLarge: '/images/bookhouse-interior-12-mobile-810.webp',
+    alt: '森林荔枝书屋的新室内剖面：左上高架玻璃糖罐，左窗软垫长椅与心情罐，红色信箱，壁炉旁藤椅，中央阳光房荔枝树，树旁画架，右侧留声机唱片柜、留言软木板与明信片墙，前方书桌、游戏桌和礼物推车。',
   },
 }
 
@@ -73,21 +73,34 @@ function prefersReducedMotion(): boolean {
   )
 }
 
-function BookhouseImage({ variant }: { variant: BookhouseArtVariant }) {
+function BookhouseImage({
+  variant,
+  onStatusChange,
+}: {
+  variant: BookhouseArtVariant
+  onStatusChange?: (status: 'loading' | 'loaded' | 'error') => void
+}) {
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading')
+  const [attempt, setAttempt] = useState(0)
   const art = BOOKHOUSE_IMAGES[variant]
+  useEffect(() => {
+    onStatusChange?.(status)
+  }, [onStatusChange, status])
 
   return (
     <div className="bookhouse-art" data-image-status={status}>
-      <BookhouseFallbackArt variant={variant} />
+      {!(variant === 'interior' && status === 'error') ? (
+        <BookhouseFallbackArt variant={variant} />
+      ) : null}
       {status !== 'error' ? (
-        <picture>
+        <picture key={attempt}>
           <source
             media="(max-width: 767px)"
             srcSet={`${art.mobileSmall} 405w, ${art.mobileLarge} 810w`}
             sizes={BOOKHOUSE_MOBILE_IMAGE_SIZES}
           />
           <img
+            key={attempt}
             src={art.large}
             srcSet={`${art.small} 1200w, ${art.large} 2000w`}
             sizes={BOOKHOUSE_IMAGE_SIZES}
@@ -106,9 +119,32 @@ function BookhouseImage({ variant }: { variant: BookhouseArtVariant }) {
         <p className="bookhouse-image-note">正在点亮书屋里的灯…</p>
       ) : null}
       {status === 'error' ? (
-        <p className="bookhouse-image-note bookhouse-image-note--error">
-          书屋的插画暂时没加载出来，入口和房间导览仍然可以用。
-        </p>
+        variant === 'interior' ? (
+          <div className="bookhouse-interior-error" role="alert">
+            <p>内景插画暂时没加载出来，先按完整文字导览走进每个房间；图片不会露出裂图。</p>
+            <ul className="bookhouse-interior-error-list">
+              {allRooms.map((room) => (
+                <li key={room.path}>
+                  <DirectoryRow room={room} />
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className="bookhouse-interior-retry"
+              onClick={() => {
+                setStatus('loading')
+                setAttempt((value) => value + 1)
+              }}
+            >
+              再试一次内景图
+            </button>
+          </div>
+        ) : (
+          <p className="bookhouse-image-note bookhouse-image-note--error">
+            书屋的插画暂时没加载出来，入口和房间导览仍然可以用。
+          </p>
+        )
       ) : null}
     </div>
   )
@@ -202,7 +238,7 @@ function MobileRoomDirectory() {
         从哪个角落开始？
       </h2>
       <p className="bookhouse-directory__desc">
-        五个角落都可以从这里进去；点开还在布置的房间，也能看到它们现在的进度。
+          所有可以进去的角落和房间都在这里；点开还在布置的房间，也能看到它们现在的进度。
       </p>
 
       <ul className="bookhouse-directory__list">
@@ -276,6 +312,9 @@ export function BookhouseExperience({
   )
   const [phase, setPhase] = useState<OpeningPhase>('idle')
   const [pendingOpen, setPendingOpen] = useState(false)
+  const [interiorImageStatus, setInteriorImageStatus] = useState<
+    'loading' | 'loaded' | 'error'
+  >('loading')
   const isDesktop = useMediaQuery('(min-width: 1024px)', true)
   const sectionRef = useRef<HTMLElement>(null)
   const interiorHeadingRef = useRef<HTMLHeadingElement>(null)
@@ -420,7 +459,7 @@ export function BookhouseExperience({
             <div
               className={`bookhouse-stage bookhouse-stage--interior ${isOpening ? 'is-entering' : ''}`}
             >
-              <BookhouseImage variant="interior" />
+              <BookhouseImage variant="interior" onStatusChange={setInteriorImageStatus} />
               {isOpening ? <span aria-hidden="true" className="bookhouse-interior-curtain" /> : null}
 
               <h1
@@ -443,9 +482,9 @@ export function BookhouseExperience({
                 </button>
               </div>
 
-              {isDesktop ? (
+              {isDesktop && interiorImageStatus !== 'error' ? (
                 <>
-                  <nav aria-label="书屋里的五个角落" className="bookhouse-hotspots">
+                  <nav aria-label="书屋里的角落" className="bookhouse-hotspots">
                     {featuredRooms.map(({ corner, room }) => (
                       <CornerLink key={room.path} corner={corner} room={room} />
                     ))}

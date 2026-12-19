@@ -42,6 +42,19 @@ describe('小屋路由', () => {
       'href',
       '#main-content',
     )
+    expect(screen.getByRole('link', { name: '小屋说明与隐私' })).toHaveAttribute('href', '/about')
+  })
+
+  it('阶段 8 的 /about 是真实的小屋说明与隐私页，不再显示正在布置', async () => {
+    renderAt('/about')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: '小屋说明与隐私' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/不需要邮箱或手机号/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: '怎样删除内容' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: '只留在你的浏览器里' })).toBeInTheDocument()
+    expect(screen.queryByText('正在布置')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '回到小屋' })).toHaveAttribute('href', '/')
   })
 
   it('未知地址显示 404 说明并可以回首页', () => {
@@ -53,12 +66,10 @@ describe('小屋路由', () => {
     expect(screen.getByRole('link', { name: '回到小屋' })).toHaveAttribute('href', '/')
   })
 
-  it('五个角落都已从占位页换成真实页面', () => {
+  it('仍在的三个角落已从占位页换成真实页面', () => {
     const cases = [
       ['/mood', '今天，心里是什么天气？'],
       ['/quiet', '不想说话，也没关系。'],
-      ['/chat', '聊两句，不用想太多。'],
-      ['/quiz', '来猜猜小荔枝的小习惯。'],
       ['/box', '小荔枝的口袋，今天摸到什么？'],
     ] as const
 
@@ -66,6 +77,19 @@ describe('小屋路由', () => {
       const { unmount } = renderAt(path)
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(heading)
       expect(screen.queryByText('这间屋子还没有可以使用的功能，等准备好了再正式开门。')).not.toBeInTheDocument()
+      unmount()
+    }
+  })
+
+  it('已下线的轻聊天 / 默契测验旧地址不再展示旧功能，而是 404 并可回书屋', () => {
+    for (const path of ['/chat', '/quiz']) {
+      const { unmount } = renderAt(path)
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+        '这条小路没有通向任何房间。',
+      )
+      expect(screen.queryByText('聊两句，不用想太多。')).not.toBeInTheDocument()
+      expect(screen.queryByText('来猜猜小荔枝的小习惯。')).not.toBeInTheDocument()
+      expect(screen.getByRole('link', { name: '回到小屋' })).toHaveAttribute('href', '/')
       unmount()
     }
   })

@@ -16,8 +16,6 @@ const axePath = require.resolve('axe-core/axe.min.js')
 const ALL_ROOM_PATHS = [
   '/mood',
   '/quiet',
-  '/chat',
-  '/quiz',
   '/box',
   '/letters',
   '/topics',
@@ -29,7 +27,7 @@ const ALL_ROOM_PATHS = [
   '/card',
   '/games',
 ].sort()
-const PENDING_PATHS = ['/letters', '/topics', '/wall', '/postcards', '/tree', '/capsules', '/sounds', '/card'].sort()
+const PENDING_PATHS = [] // 12 个房间全部入景；保留数组与旧逻辑但当前没有待布置入口
 
 // 与 Vite 一样，进程环境变量优先于 .env.local；只用于判断运行模式，不打印任何值。
 const localEnv = (() => {
@@ -239,6 +237,7 @@ async function verifyBookhouseReturns(browser) {
     await mobile.page.locator('[data-bookhouse-directory] a[href="/mood"]').click()
     await mobile.page.waitForURL('**/mood')
     await mobile.page.getByRole('heading', { level: 1 }).waitFor()
+    await mobile.page.getByRole('link', { name: /回到书屋/ }).first().waitFor({ timeout: 5000 }).catch(() => {})
     check(
       (await mobile.page.getByRole('link', { name: /回到书屋/ }).count()) === 1 &&
         (await mobile.page.getByRole('link', { name: returnedCta }).count()) === 1,
@@ -255,10 +254,11 @@ async function verifyBookhouseReturns(browser) {
     })
     check(mobileReturnFocus, '手机返回室内后焦点交给第一个房间入口')
 
-    await mobile.page.locator('[data-bookhouse-directory] a[href="/quiz"]').click()
-    await mobile.page.waitForURL('**/quiz')
+    await mobile.page.locator('[data-bookhouse-directory] a[href="/quiet"]').click()
+    await mobile.page.waitForURL('**/quiet')
     await mobile.page.getByRole('heading', { level: 1 }).waitFor()
-    check((await mobile.page.getByRole('link', { name: /回到书屋/ }).count()) === 1, '手机从室内点第二个功能（测验）保留书屋返回意图')
+    await mobile.page.getByRole('link', { name: /回到书屋/ }).first().waitFor({ timeout: 5000 }).catch(() => {})
+    check((await mobile.page.getByRole('link', { name: /回到书屋/ }).count()) === 1, '手机从室内点第二个功能（安静模式）保留书屋返回意图')
     await mobile.page.getByRole('link', { name: returnedCta }).click()
     await assertInteriorWithoutDoor(mobile.page, '手机第二个功能返回')
     await mobile.page.locator('[data-bookhouse-directory] a[href="/letters"]').click()
@@ -310,7 +310,7 @@ async function verifyBookhouseReturns(browser) {
 
   const direct = await makeContext(390, 844)
   try {
-    await direct.page.goto(`${baseURL}/quiz`, { waitUntil: 'networkidle' })
+    await direct.page.goto(`${baseURL}/quiet`, { waitUntil: 'networkidle' })
     check((await direct.page.getByRole('link', { name: /回到小屋/ }).count()) === 1, '新会话直接打开功能页没有“回到书屋”意图，链接仍叫“回到小屋”')
     await direct.page.getByRole('link', { name: /回到小屋/ }).click()
     await direct.page.locator('#rooms[data-bookhouse-view="exterior"]').waitFor({ state: 'visible' })
@@ -322,7 +322,7 @@ async function verifyBookhouseReturns(browser) {
   const desktop = await makeContext(1440, 900)
   try {
     await openDoor(desktop.page)
-    await desktop.page.locator('.bookhouse-extra-rooms a[href="/letters"]').click()
+    await desktop.page.locator('.bookhouse-hotspot[href="/letters"]').click()
     await desktop.page.waitForURL('**/letters')
     await desktop.page.getByRole('heading', { level: 1, name: '小荔枝信箱' }).waitFor()
     await desktop.page.getByRole('link', { name: /小荔枝的夏日小屋，回到首页/ }).click()
@@ -334,7 +334,7 @@ async function verifyBookhouseReturns(browser) {
       hotspot: document.activeElement?.classList.contains('bookhouse-hotspot') ?? false,
     }))
     check(focused.hotspot, '桌面从页头回到室内后按 Tab 能立刻聚焦下一个书屋入口')
-    await desktop.page.locator('.bookhouse-extra-rooms a[href="/topics"]').click()
+    await desktop.page.locator('.bookhouse-hotspot[href="/topics"]').click()
     await desktop.page.waitForURL('**/topics')
     await desktop.page.getByRole('link', { name: returnedCta }).click()
     await assertInteriorWithoutDoor(desktop.page, '桌面 1440 功能页底部收尾返回')
@@ -522,7 +522,7 @@ async function main() {
       .locator('.bookhouse-art img')
       .evaluate((image) => image.currentSrc)
     check(
-      mobileInteriorSrc.includes('bookhouse-interior-mobile'),
+      mobileInteriorSrc.includes('bookhouse-interior-12-mobile'),
       '手机室内实际取用独立的 9:16 竖图资源',
     )
     check(
@@ -540,7 +540,7 @@ async function main() {
 
     const directory = mobilePage.locator('[data-bookhouse-directory]')
     const featuredDirectoryLinks = directory.locator('ul').first().locator('a')
-    check((await featuredDirectoryLinks.count()) === 5, '手机房间导览先把五个角落列成清晰可点的清单')
+    check((await featuredDirectoryLinks.count()) === 12, '手机房间导览列出全部 12 个房间入口')
     const directoryPaths = await directory.locator('a[href]').evaluateAll((links) =>
       links.map((link) => link.getAttribute('href')).sort(),
     )
@@ -550,9 +550,9 @@ async function main() {
     )
     const featuredText = await featuredDirectoryLinks.allTextContents()
     check(
-      featuredText.filter((text) => text.includes('可以进去')).length === 5 &&
+      featuredText.filter((text) => text.includes('可以进去')).length === 12 &&
         featuredText.filter((text) => text.includes('正在布置')).length === 0,
-      '阶段 3 开门后，五个角落都如实标为“可以进去”',
+      '新的 12 个房间都如实标为“可以进去”，不再有待布置项',
     )
     if (BACKEND_PENDING_COUNT > 0) {
       const pendingDetails = directory.locator('details').first()
@@ -739,269 +739,32 @@ async function main() {
       '暂停后的呼吸动效可以重新打开',
     )
 
-    await goHomeInterior(mobilePage)
-    await mobilePage.locator('[data-bookhouse-directory] a[href="/chat"]').click()
-    await mobilePage.waitForURL('**/chat')
-    await mobilePage
-      .getByRole('heading', { level: 1, name: '聊两句，不用想太多。' })
-      .waitFor({ state: 'visible' })
-    const noteText = (await mobilePage.getByRole('note').textContent()) ?? ''
+    // 轻聊天 / 默契测验已经下线：旧地址只显示 404，不展示旧功能。
+    await mobilePage.goto(`${baseURL}/chat`, { waitUntil: 'networkidle' })
     check(
-      ['预设回复', '不联网', '不是真人', '不是通用 AI', '换页后不会记得'].every((text) =>
-        noteText.includes(text),
-      ),
-      '轻聊天在页首写明是预设回复、不联网、不是真人 / 通用 AI',
+      ((await mobilePage.getByRole('heading', { level: 1 }).textContent()) ?? '').includes('这条小路没有通向任何房间') &&
+        (await mobilePage.getByText('聊两句，不用想太多。').count()) === 0,
+      '旧 /chat 地址显示 404，不再展示已下线的轻聊天',
     )
+    await mobilePage.goto(`${baseURL}/quiz`, { waitUntil: 'networkidle' })
     check(
-      (await mobilePage.getByText('示例脚本 · 待小荔枝替换').count()) === 1,
-      '轻聊天示例脚本清楚标为待替换',
-    )
-    await checkNoOverflow(mobilePage, '390px 轻聊天')
-    await scanAxe(mobilePage, '390px 轻聊天（白天）')
-
-    const promptBefore = (await mobilePage.getByRole('heading', { level: 2 }).textContent()) ?? ''
-    const initialOptions = mobilePage.getByRole('group', { name: '可选回答' }).getByRole('button')
-    const initialCount = await initialOptions.count()
-    check(initialCount >= 2 && initialCount <= 4, `轻聊天初始有 ${initialCount} 个预设回答`)
-    await initialOptions.first().click()
-    await mobilePage.getByRole('log').getByText('小屋的预设回复：').first().waitFor()
-    const followUpCount = await mobilePage
-      .getByRole('group', { name: '可选回答' })
-      .getByRole('button')
-      .count()
-    check(
-      followUpCount >= 2 && followUpCount <= 4,
-      '选完第一轮后会给出回应与一轮追问选项（2～4 个）',
-    )
-    await mobilePage.getByRole('group', { name: '可选回答' }).getByRole('button').first().click()
-    await mobilePage.getByRole('button', { name: '再聊一次' }).waitFor()
-    check(
-      (await mobilePage.getByRole('group', { name: '可选回答' }).count()) === 0 &&
-        (await mobilePage.getByRole('button', { name: '下一张话题' }).count()) === 1,
-      '追问一轮后对话结束，可以停下或再来一次',
-    )
-    await mobilePage.evaluate(() => window.scrollTo(0, 0))
-    await mobilePage.screenshot({
-      path: path.join(artifactsDir, 'mobile-chat-done-390.png'),
-      fullPage: true,
-      animations: 'disabled',
-    })
-    await mobilePage.getByRole('button', { name: '再聊一次' }).click()
-    await mobilePage.getByRole('group', { name: '可选回答' }).waitFor()
-    check(
-      (await mobilePage.getByRole('log').textContent())?.trim() === '' &&
-        (await mobilePage.getByRole('group', { name: '可选回答' }).getByRole('button').count()) ===
-          initialCount,
-      '“再聊一次”会清空对话并回到同一张话题卡',
-    )
-    await mobilePage.getByRole('group', { name: '可选回答' }).getByRole('button').first().click()
-    await mobilePage.getByRole('log').getByText('小屋的预设回复：').first().waitFor()
-    await mobilePage.getByRole('button', { name: /换一张话题/ }).click()
-    await mobilePage.getByRole('group', { name: '可选回答' }).waitFor()
-    const promptAfter = (await mobilePage.getByRole('heading', { level: 2 }).textContent()) ?? ''
-    check(
-      promptAfter !== promptBefore && (await mobilePage.getByRole('log').textContent())?.trim() === '',
-      '“换一张话题”会换到下一张卡并清空刚才的对话',
+      ((await mobilePage.getByRole('heading', { level: 1 }).textContent()) ?? '').includes('这条小路没有通向任何房间') &&
+        (await mobilePage.getByText('来猜猜小荔枝的小习惯。').count()) === 0,
+      '旧 /quiz 地址显示 404，不再展示已下线的默契测验',
     )
 
-    // ───────────────────────── 阶段 3：默契测验 ─────────────────────────
-    const quizPrompts = [
-      '初夏傍晚，小荔枝最想怎么待着？',
-      '如果给小荔枝留一把椅子，你会放在哪儿？',
-      '小荔枝的小书屋里，哪一样东西最不能少？',
-      '你说“今天有点累”的时候，小荔枝最可能怎么回？',
-      '想给小荔枝带一份小礼物，你觉得哪一份最合它心意？',
-      '夜深了，你觉得小荔枝会用什么方式说晚安？',
-    ]
+    // 旧的默契测验已下线；下面只保留盲盒回归要用的标题列表。
     const boxTitles = [
       '雨停之前的小纸条',
       '一颗关于荔枝的冷笑话',
-      '一首适合傍晚散步的歌',
+      '爱要大声说出来',
       '窗边的一小格光',
-      '一句还没录好的晚安',
+      '小荔枝唱的歌(害羞)(五音不全版)',
       '一张还在显影的照片',
       '一张允许偷懒的小票',
       '一颗有点甜的冷笑话',
       '一首不用很厉害也能听的歌',
     ]
-
-    await mobilePage.goto(`${baseURL}/quiz`, { waitUntil: 'networkidle' })
-    await mobilePage
-      .getByRole('heading', { level: 1, name: '来猜猜小荔枝的小习惯。' })
-      .waitFor({ state: 'visible' })
-    const quizIntroNote = await mobilePage.getByRole('note').first().innerText()
-    check(
-      quizIntroNote.includes('题目、解析和“小荔枝的悄悄话”都是示例，待小荔枝替换') &&
-        quizIntroNote.includes('不冒充真实经历'),
-      '默契测验在页首标明题目、解析、称号和悄悄话都是待替换示例',
-    )
-    const quizProgress = mobilePage.getByRole('progressbar', { name: '答题进度' })
-    check(
-      (await quizProgress.getAttribute('aria-valuenow')) === '1' &&
-        (await quizProgress.getAttribute('aria-valuemax')) === '6' &&
-        (await quizProgress.getAttribute('aria-valuetext')) === '第 1 题，共 6 题',
-      '默契测验一次一题，进度条真实显示第 1 题 / 共 6 题',
-    )
-    check(
-      (await mobilePage.getByRole('button', { name: /上一题/ }).isDisabled()) &&
-        (await mobilePage.getByRole('button', { name: /下一题/ }).isDisabled()),
-      '第一题的“上一题”和还没选答案的“下一题”都正确禁用',
-    )
-    check(
-      (await mobilePage.locator('audio').count()) === 0 &&
-        (await mobilePage.getByText('还没有').count()) === 1,
-      '默契测验没有音频，初始最高分如实显示“还没有”',
-    )
-    await checkNoOverflow(mobilePage, '390px 默契测验初始页')
-    await scanAxe(mobilePage, '390px 默契测验初始页（白天）')
-    await mobilePage.screenshot({
-      path: path.join(artifactsDir, 'mobile-quiz-initial-390.png'),
-      animations: 'disabled',
-    })
-
-    const quizGroup = mobilePage.getByRole('group', { name: '这道题的选择' })
-    const firstQuizOption = quizGroup.getByRole('button').first()
-    await firstQuizOption.focus()
-    await mobilePage.keyboard.press('Space')
-    check(
-      (await firstQuizOption.getAttribute('aria-pressed')) === 'true' &&
-        (await mobilePage.getByRole('button', { name: /下一题/ }).isEnabled()),
-      '键盘 Space 能选中当前题目，并解锁“下一题”',
-    )
-    let quizNextReachedByTab = false
-    for (let tabCount = 0; tabCount < 8; tabCount += 1) {
-      await mobilePage.keyboard.press('Tab')
-      const activeText = await mobilePage.evaluate(() =>
-        (document.activeElement?.textContent ?? '').replace(/\s+/g, ' ').trim(),
-      )
-      if (activeText.includes('下一题') || activeText.includes('看看结果')) {
-        quizNextReachedByTab = true
-        break
-      }
-    }
-    check(quizNextReachedByTab, '键盘选好答案后可用 Tab 走到“下一题”按钮')
-    await mobilePage.keyboard.press('Enter')
-    await mobilePage.waitForFunction(() => document.activeElement?.id === 'quiz-question-title', undefined, {
-      timeout: 3000,
-    })
-    const quizQuestionTwoFocused = await mobilePage
-      .getByRole('heading', { level: 2, name: quizPrompts[1] })
-      .evaluate((element) => element === document.activeElement)
-    check(
-      quizQuestionTwoFocused &&
-        (await quizProgress.getAttribute('aria-valuenow')) === '2',
-      '键盘 Enter 进入下一题，并把焦点移到新题目',
-    )
-    await mobilePage.getByRole('button', { name: /上一题/ }).click()
-    await mobilePage.waitForFunction(
-      (prompt) =>
-        document.activeElement?.textContent?.trim() === prompt,
-      quizPrompts[0],
-      { timeout: 3000 },
-    )
-    check(
-      (await mobilePage
-        .getByRole('group', { name: '这道题的选择' })
-        .getByRole('button')
-        .first()
-        .getAttribute('aria-pressed')) === 'true',
-      '“上一题”能回到上一题，并保留已选答案',
-    )
-    await mobilePage.getByRole('button', { name: /下一题/ }).click()
-    await mobilePage.waitForFunction(() => document.activeElement?.id === 'quiz-question-title', undefined, {
-      timeout: 3000,
-    })
-
-    for (let questionIndex = 1; questionIndex < quizPrompts.length; questionIndex += 1) {
-      await mobilePage
-        .getByRole('group', { name: '这道题的选择' })
-        .getByRole('button')
-        .first()
-        .click()
-      await mobilePage
-        .getByRole('button', {
-          name: questionIndex === quizPrompts.length - 1 ? /看看结果/ : /下一题/,
-        })
-        .click()
-      if (questionIndex < quizPrompts.length - 1) {
-        await mobilePage.waitForFunction(() => document.activeElement?.id === 'quiz-question-title', undefined, {
-          timeout: 3000,
-        })
-      }
-    }
-
-    const quizResultHeading = mobilePage.getByRole('heading', {
-      level: 2,
-      name: '这一轮，同坐一会儿的默契。',
-    })
-    await quizResultHeading.waitFor({ state: 'visible' })
-    await mobilePage.waitForFunction(() => document.activeElement?.id === 'quiz-result-title', undefined, {
-      timeout: 3000,
-    })
-    const quizResultSection = mobilePage.locator('section[aria-labelledby="quiz-result-title"]')
-    const quizResultText = await quizResultSection.innerText()
-    const quizStoredAfterFirst = await mobilePage.evaluate(() =>
-      JSON.parse(localStorage.getItem('xlz-house:quiz') || 'null'),
-    )
-    check(
-      quizResultText.includes('同坐一会儿的默契') &&
-        quizResultText.includes('12 / 12') &&
-        quizResultText.includes('新解锁了一种默契') &&
-        quizResultText.includes('小荔枝的悄悄话 · 示例，待小荔枝替换') &&
-        quizResultText.includes('和你坐在一起，不用一直找话题'),
-      '完成页显示这一轮得分、称号、温和解析与标为示例的“小荔枝的悄悄话”',
-    )
-    check(
-      quizStoredAfterFirst?.version === 1 &&
-        quizStoredAfterFirst?.attempts === 1 &&
-        quizStoredAfterFirst?.bestScore === 12 &&
-        JSON.stringify(quizStoredAfterFirst?.unlockedTierIds) === JSON.stringify(['same-page']),
-      '第一轮最高分 12 和已解锁称号真实写入本地记录',
-    )
-    await checkNoOverflow(mobilePage, '390px 默契测验结果页')
-    await scanAxe(mobilePage, '390px 默契测验结果页（白天）')
-    await mobilePage.screenshot({
-      path: path.join(artifactsDir, 'mobile-quiz-result-390.png'),
-      animations: 'disabled',
-    })
-
-    await mobilePage.getByRole('button', { name: /复制结果文字/ }).click()
-    let quizClipboardNotice = false
-    try {
-      await mobilePage
-        .getByText('已复制纯文字结果，可以贴到你想贴的地方。')
-        .waitFor({ timeout: 3000 })
-      quizClipboardNotice = true
-    } catch (error) {}
-    let quizClipboardText = ''
-    try {
-      quizClipboardText = await mobilePage.evaluate(() => navigator.clipboard.readText())
-    } catch (error) {}
-    check(
-      quizClipboardNotice &&
-        quizClipboardText.includes('这一轮默契分：12 / 12') &&
-        quizClipboardText.includes('示例，待小荔枝替换'),
-      '“复制结果文字”把纯文字结果放进剪贴板，不调用系统分享',
-    )
-
-    await mobilePage.getByRole('button', { name: '再玩一次' }).click()
-    await mobilePage.waitForFunction(() => document.activeElement?.id === 'quiz-question-title', undefined, {
-      timeout: 3000,
-    })
-    const quizStoredAfterReplay = await mobilePage.evaluate(() =>
-      JSON.parse(localStorage.getItem('xlz-house:quiz') || 'null'),
-    )
-    check(
-      (await mobilePage.getByRole('progressbar', { name: '答题进度' }).getAttribute('aria-valuenow')) === '1' &&
-        (await mobilePage
-          .getByRole('group', { name: '这道题的选择' })
-          .getByRole('button')
-          .first()
-          .getAttribute('aria-pressed')) === 'false' &&
-        quizStoredAfterReplay?.attempts === 1 &&
-        quizStoredAfterReplay?.bestScore === 12,
-      '“再玩一次”清空当前这一轮的答案，但最高分和本地解锁记录不丢',
-    )
 
     // ───────────────────────── 阶段 3：随机盲盒 ─────────────────────────
     await mobilePage.goto(`${baseURL}/box`, { waitUntil: 'networkidle' })
@@ -1287,7 +1050,7 @@ async function main() {
     for (const error of mobileErrors) console.log(`  error: ${error}`)
     await mobile.close()
 
-    // ───────────────────────── 桌面 1440×900：16:9 首屏、门后五角落与其余入口 ─────────────────────────
+    // ───────────────────────── 桌面 1440×900：16:9 首屏、门后保留的角落与其余入口 ─────────────────────────
     const desktop = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       locale: 'zh-CN',
@@ -1362,7 +1125,7 @@ async function main() {
     check(
       Math.abs(desktopInteriorStage.aspect - 16 / 9) < 0.01 &&
         desktopInteriorStage.bottom <= 900 &&
-        desktopInteriorSrc.includes('bookhouse-interior-2000'),
+        desktopInteriorSrc.includes('bookhouse-interior-12-2000'),
       '桌面室内全景保持 16:9，并在当前首屏容器内展示',
     )
     check(
@@ -1378,7 +1141,7 @@ async function main() {
     })
 
     const hotspots = desktopPage.locator('.bookhouse-hotspot')
-    check((await hotspots.count()) === 5, '桌面室内舞台恰好有五个角落入口')
+    check((await hotspots.count()) === 12, '桌面室内舞台显示全部 12 个真实房间热点，没有隐藏的旧热点')
     const hotspotGeometry = await desktopPage.evaluate(() => {
       const stage = document.querySelector('.bookhouse-stage--interior')?.getBoundingClientRect()
       if (!stage) return null
@@ -1396,7 +1159,7 @@ async function main() {
       })
       return { stage: { left: stage.left, top: stage.top, right: stage.right, bottom: stage.bottom }, boxes }
     })
-    check(Boolean(hotspotGeometry), '能读取室内舞台和五个热点的位置')
+    check(Boolean(hotspotGeometry), '能读取室内舞台和 12 个热点的位置')
     if (hotspotGeometry) {
       const { stage, boxes } = hotspotGeometry
       const inside = boxes.every(
@@ -1414,12 +1177,12 @@ async function main() {
           if (x > 0.5 && y > 0.5) overlaps += 1
         }
       }
-      check(inside && overlaps === 0, '五个角落锚点都在 16:9 舞台内、不贴边且彼此不重叠')
+      check(inside && overlaps === 0, '12 个房间热点都在 16:9 舞台内、不贴边且彼此不重叠（实际可点击矩形）')
       check(
-        new Set(boxes.map((box) => Math.round(box.top))).size >= 4 &&
-          boxes.filter((box) => box.x < 0.45).length >= 2 &&
-          boxes.filter((box) => box.x > 0.6).length >= 2,
-        '五个角落分布在不同高度，左二、中一、右二均有入口',
+        new Set(boxes.map((box) => Math.round(box.top))).size >= 6 &&
+          boxes.filter((box) => box.x < 0.45).length >= 4 &&
+          boxes.filter((box) => box.x > 0.6).length >= 4,
+        '12 个房间热点分布在不同高度，左侧、中部与右侧都有入口',
       )
     }
 
@@ -1429,10 +1192,10 @@ async function main() {
     const hotspotStatuses = await hotspots.locator('.bookhouse-status').allTextContents()
     check(
         JSON.stringify(hotspotPaths) ===
-        JSON.stringify(['/mood', '/quiet', '/chat', '/quiz', '/box']) &&
-        hotspotStatuses.filter((text) => text === '可以进去').length === 5 &&
+        JSON.stringify(['/capsules', '/mood', '/letters', '/quiet', '/tree', '/topics', '/sounds', '/wall', '/postcards', '/card', '/games', '/box']) &&
+        hotspotStatuses.filter((text) => text === '可以进去').length === 12 &&
         hotspotStatuses.filter((text) => text === '正在布置').length === 0,
-      '五个角落保留原路由，阶段 3 开门后都显示“可以进去”',
+      '12 个功能—角落映射逐一对应路由，后端配置为真时全部显示“可以进去”',
     )
 
     await hotspots.first().hover()
@@ -1491,14 +1254,15 @@ async function main() {
     await desktopPage.goBack()
     await desktopPage.locator('#rooms[data-bookhouse-view="interior"]').waitFor({ state: 'visible' })
     check(
-      (await desktopPage.locator('.bookhouse-hotspot').count()) === 5,
+      (await desktopPage.locator('.bookhouse-hotspot').count()) === 12,
       '从房间返回后仍停在已推开的室内',
     )
     } else {
       check(
         (await desktopPage.getByRole('button', { name: /还有 \d+ 间正在布置/ }).count()) === 0 &&
-          (await desktopPage.locator('.bookhouse-extra-rooms a[href]').count()) === ALL_ROOM_PATHS.length - 5,
-        '配置到阶段 7 后桌面书屋的全部非角落房间（含游戏角）都开放，左下不再有“正在布置”纸签',
+          (await desktopPage.locator('.bookhouse-extra-rooms a[href]').count()) === 0 &&
+          (await desktopPage.locator('.bookhouse-hotspot').count()) === ALL_ROOM_PATHS.length,
+        '12 个房间全部进入场景热点，桌面不再显示重复的“其他房间/全部去处”快捷条目',
       )
     }
 
@@ -1507,23 +1271,23 @@ async function main() {
     await desktopPage.waitForTimeout(450)
     const focusedHotspot = await desktopPage.evaluate(() => ({
       isHotspot: document.activeElement?.classList.contains('bookhouse-hotspot') ?? false,
-      isMood: document.activeElement?.classList.contains('bookhouse-hotspot--mood') ?? false,
+      isFirst: document.activeElement?.classList.contains('bookhouse-hotspot--capsules') ?? false,
     }))
     const focusDetailsHeight = (
-      await desktopPage.locator('.bookhouse-hotspot--mood .bookhouse-hotspot__details').boundingBox()
+      await desktopPage.locator('.bookhouse-hotspot--capsules .bookhouse-hotspot__details').boundingBox()
     )?.height
     check(
       focusedHotspot.isHotspot &&
-        focusedHotspot.isMood &&
+        focusedHotspot.isFirst &&
         (focusDetailsHeight ?? 0) > 20,
-      '键盘 Tab 能聚焦到第一个角落，焦点会展开纸签说明',
+      '键盘 Tab 能聚焦到参观路线第一个入口（时空糖罐 /capsules），焦点会展开纸签说明',
     )
     await desktopPage.keyboard.press('Enter')
-    await desktopPage.waitForURL('**/mood')
+    await desktopPage.waitForURL('**/capsules')
     await desktopPage
-      .getByRole('heading', { level: 1, name: '今天，心里是什么天气？' })
+      .getByRole('heading', { level: 1, name: '我的时空糖罐' })
       .waitFor({ state: 'visible' })
-    check(true, '键盘在角落入口按 Enter 能进入原心情签到路由')
+    check(true, '键盘在第一个热点按 Enter 能进入时空糖罐原路由')
     await desktopPage.goBack()
     await desktopPage.locator('#rooms[data-bookhouse-view="interior"]').waitFor({ state: 'visible' })
 
@@ -1540,18 +1304,6 @@ async function main() {
       .waitFor({ state: 'visible' })
     await checkNoOverflow(desktopPage, '1440px 安静模式（夏夜）')
     await scanAxe(desktopPage, '1440px 安静模式（夏夜）')
-    await desktopPage.goto(`${baseURL}/chat`, { waitUntil: 'networkidle' })
-    await desktopPage
-      .getByRole('heading', { level: 1, name: '聊两句，不用想太多。' })
-      .waitFor({ state: 'visible' })
-    await checkNoOverflow(desktopPage, '1440px 轻聊天（夏夜）')
-    await scanAxe(desktopPage, '1440px 轻聊天（夏夜）')
-    await desktopPage.goto(`${baseURL}/quiz`, { waitUntil: 'networkidle' })
-    await desktopPage
-      .getByRole('heading', { level: 1, name: '来猜猜小荔枝的小习惯。' })
-      .waitFor({ state: 'visible' })
-    await checkNoOverflow(desktopPage, '1440px 默契测验（夏夜）')
-    await scanAxe(desktopPage, '1440px 默契测验（夏夜）')
     await desktopPage.goto(`${baseURL}/box`, { waitUntil: 'networkidle' })
     await desktopPage
       .getByRole('heading', { level: 1, name: '小荔枝的口袋，今天摸到什么？' })
@@ -1604,17 +1356,6 @@ async function main() {
         (await reducedPage.getByRole('button', { name: '暂停呼吸动效' }).count()) === 0,
       'prefers-reduced-motion 下安静模式默认静止，不提供无效的暂停按钮',
     )
-    await reducedPage.goto(`${baseURL}/quiz`, { waitUntil: 'networkidle' })
-    await reducedPage
-      .getByRole('group', { name: '这道题的选择' })
-      .getByRole('button')
-      .first()
-      .click()
-    await reducedPage.waitForTimeout(80)
-    const reducedQuizAnimations = await reducedPage.evaluate(
-      () => document.getAnimations().filter((animation) => animation.playState === 'running').length,
-    )
-    check(reducedQuizAnimations === 0, 'prefers-reduced-motion 下默契测验没有持续运行的动画')
     await reducedPage.goto(`${baseURL}/box`, { waitUntil: 'networkidle' })
     await reducedPage.getByRole('button', { name: '从口袋里摸一份' }).click()
     await reducedPage.getByRole('heading', { level: 3 }).waitFor()
@@ -1654,15 +1395,13 @@ async function main() {
     for (const [pathname, label] of [
       ['/mood', '320px 心情页'],
       ['/quiet', '320px 安静模式'],
-      ['/chat', '320px 轻聊天'],
-      ['/quiz', '320px 默契测验'],
       ['/box', '320px 随机盲盒'],
     ]) {
       await narrowPage.goto(`${baseURL}${pathname}`, { waitUntil: 'networkidle' })
       await checkNoOverflow(narrowPage, label)
       await scanAxe(narrowPage, label)
     }
-    check(narrowErrors.length === 0, '320px 的书屋与五个房间没有控制台或页面错误')
+    check(narrowErrors.length === 0, '320px 的书屋与保留房间没有控制台或页面错误')
     await narrow.close()
 
     // ───────────────────────── 本地数据损坏：仍能开外景和进入室内 ─────────────────────────
@@ -1677,7 +1416,6 @@ async function main() {
         localStorage.setItem('xlz-house:visitor', '{broken')
         localStorage.setItem('xlz-house:mood', '{broken')
         localStorage.setItem('xlz-house:theme', '{broken')
-        localStorage.setItem('xlz-house:quiz', '{broken')
         localStorage.setItem('xlz-house:box', '{broken')
       } catch (error) {}
     })
@@ -1686,7 +1424,7 @@ async function main() {
       ((await corruptPage.getByRole('heading', { level: 1 }).textContent()) ?? '').length > 0 &&
         (await corruptPage.getByRole('textbox', { name: '称呼' }).count()) === 1 &&
         (await corruptPage.getByRole('button', { name: /轻推木门/ }).count()) === 1,
-      '称呼、心情、光线、测验与盲盒五个本地键都损坏时，书屋外景与默认首次到访状态仍可用',
+      '称呼、心情、光线与盲盒本地键都损坏时，书屋外景与默认首次到访状态仍可用',
     )
     await corruptPage.getByRole('button', { name: /轻推木门/ }).click()
     await waitForInterior(corruptPage)
@@ -1699,14 +1437,6 @@ async function main() {
       (await corruptPage.getByText('今天还没记').count()) === 1,
       '心情本地数据损坏时显示空状态，不白屏',
     )
-    await corruptPage.goto(`${baseURL}/quiz`, { waitUntil: 'networkidle' })
-    check(
-      (await corruptPage.getByRole('heading', { level: 1 }).textContent()) ===
-        '来猜猜小荔枝的小习惯。' &&
-        (await corruptPage.getByText('还没有').count()) === 1 &&
-        (await corruptPage.getByRole('button', { name: /下一题/ }).isDisabled()),
-      '测验本地记录损坏时回到未答过的空记分牌，仍可开始',
-    )
     await corruptPage.goto(`${baseURL}/box`, { waitUntil: 'networkidle' })
     check(
       (await corruptPage.getByRole('heading', { level: 1 }).textContent()) ===
@@ -1716,7 +1446,7 @@ async function main() {
     )
     await corrupt.close()
 
-    // ───────────────────────── 断网：外景先加载，之后只靠客户端跳转走完五个本地房间 ─────────────────────────
+    // ───────────────────────── 断网：外景先加载，之后只靠客户端跳转走完保留的本地房间 ─────────────────────────
     const offline = await browser.newContext({
       viewport: { width: 390, height: 844 },
       isMobile: true,
@@ -1758,37 +1488,6 @@ async function main() {
         '断网时安静模式仍可领抱抱',
       )
     }
-    await goHomeInterior(offlinePage)
-    await offlinePage.locator('[data-bookhouse-directory] a[href="/chat"]').click()
-    await offlinePage.waitForURL('**/chat')
-    await offlinePage
-      .getByRole('heading', { level: 1, name: '聊两句，不用想太多。' })
-      .waitFor({ state: 'visible' })
-    await offlinePage
-      .getByRole('group', { name: '可选回答' })
-      .getByRole('button')
-      .first()
-      .click()
-    await offlinePage.getByRole('log').getByText('小屋的预设回复：').first().waitFor()
-    check(
-      ((await offlinePage.getByRole('log').textContent()) ?? '').includes('小屋的预设回复'),
-      '断网时轻聊天仍能按预设脚本完成第一轮回应',
-    )
-    await goHomeInterior(offlinePage)
-    await offlinePage.locator('[data-bookhouse-directory] a[href="/quiz"]').click()
-    await offlinePage.waitForURL('**/quiz')
-    await offlinePage
-      .getByRole('heading', { level: 1, name: '来猜猜小荔枝的小习惯。' })
-      .waitFor({ state: 'visible' })
-    await offlinePage
-      .getByRole('group', { name: '这道题的选择' })
-      .getByRole('button')
-      .first()
-      .click()
-    check(
-      await offlinePage.getByRole('button', { name: /下一题/ }).isEnabled(),
-      '断网时默契测验仍可答题并解锁下一题',
-    )
     await goHomeInterior(offlinePage)
     await offlinePage.locator('[data-bookhouse-directory] a[href="/box"]').click()
     await offlinePage.waitForURL('**/box')

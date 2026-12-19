@@ -134,7 +134,7 @@ describe('HomePage', () => {
 
     expect(bookhouse).toHaveAttribute('data-bookhouse-view', 'exterior')
     expect(screen.getByRole('button', { name: /轻推木门/ })).toBeInTheDocument()
-    expect(screen.queryByRole('navigation', { name: '书屋里的五个角落' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: '书屋里的角落' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /^心情签到/ })).not.toBeInTheDocument()
     expect(container.querySelector('.bookhouse-directory')).not.toBeInTheDocument()
   })

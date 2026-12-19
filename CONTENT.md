@@ -4,12 +4,9 @@
 
 ## 一、替换示例内容
 
-### 换一道测验题
+### 已下线：轻聊天与默契测验（不再需要替换）
 
-1. 打开 [src/content/quiz.ts](./src/content/quiz.ts)，找到 `quizQuestions` 数组。
-2. 复制邻近一题，改 `id`、`title`/题目文案、选项与对应的 `score`（每项 0～2 分）；`explanations` 与该题选项一一对应。
-3. 每题的选项数保持 3～4 个；四档称号与悄悄话在同一文件末尾。
-4. 本地运行 `pnpm test`（题目/分值测试会检查结构）→ `pnpm build` → 重新部署；线上刷新 `/quiz`。
+轻聊天 `/chat` 与默契测验 `/quiz` 已于 2026-12-20 按体验优化要求下线：路由、导航、入口数据、页面、题库/脚本、纯函数和测试已删除，旧地址只显示 404。这里不再提供测验题或聊天脚本的替换说明。独立的今日话题 `/topics`、留言墙、盲盒与游戏角仍然保留。
 
 ### 换随机盲盒条目
 
@@ -31,7 +28,7 @@
 
 ### 其它示例文字与图片
 
-- 心情与问候：`src/content/moods.ts`、`greetings.ts`、`mascot.ts`；轻聊天：`src/content/lightChat.ts`。
+- 心情与问候：`src/content/moods.ts`、`greetings.ts`、`mascot.ts`。已下线的轻聊天 / 默契测验文件已删除。
 - 明信片名称 / 文案：`src/content/postcards.ts`；四张 SVG：`src/features/postcards/PostcardArt.tsx`。
 - 树阶段文案：`src/lib/tree.ts`；树视觉：`src/features/tree/LycheeTree.tsx` 与 `tree.css`；糖罐文案：`src/lib/capsules.ts` 与 `src/features/capsules/CapsulesPages.tsx`。
 - 书屋图片：`public/images/bookhouse-*.webp`；参考稿与来源说明见 DESIGN.md。公开部署前确认原稿授权。
@@ -68,4 +65,15 @@
 - “隐藏”会让该条立即从公开榜与公开名次中排除；“恢复显示”重新计入；“删除”是永久删除，需要再确认一次。隐藏或删除不会动玩家本机最佳记录。
 - 管理员函数：`admin_list_game_scores`、`admin_set_game_score_hidden`、`admin_delete_game_score`，均通过现有 `public.is_admin()`（`auth.uid()` 白名单）校验，不受前端按钮控制。
 - 榜单是朋友间轻量娱乐榜，不是正式比赛；请只处理明显冒犯昵称、明显越界或疑似作弊的记录，不要对外宣称“绝对防作弊”。若要调整榜单规则或数值范围，请同时修改 `supabase/migrations/0006_games_leaderboard.sql`、`src/content/games.ts` 与对应测试，并新增迁移，不要改旧迁移。
+
+### 接荔枝五档榜与图标（2026-12-20 追加）
+
+- 接荔枝由原先一个榜拆为五档：慢悠悠 speed1、轻风 speed2、正好 speed3（默认，旧 standard 迁移到此）、轻快 speed4、飞快 speed5；`/admin/games` 现在可按 `catch` + 各档筛选，公开榜 `/games/leaderboard` 也按五档分别进入。
+- 五档配置在 `src/content/games.ts` 的 `catchSpeedLevels`；界面只读它，不会在各处写倍率。图标源文件在 `design/references/catch-fruit-icons-2026-12-20.jpg`，站内透明图标是 `public/images/games/catch-lychee.png` 和 `catch-gold.png`。
+- 迁移 0007 未执行前，五档接荔枝公开榜不可用；管理员后台仍可看旧 standard 记录，执行后变为 speed3。
+
+## 体验优化追加：12 角落新内景与素材（2026-12-20）
+
+- 书屋内景已换成新 16:9 桌面图与 9:16 手机图：桌面 `public/images/bookhouse-interior-12-2000.webp` / `-1200.webp`，手机 `bookhouse-interior-12-mobile-810.webp` / `-405.webp`；旧内景文件保留作回退。来源与去水印核对见 DESIGN 11.14，参考稿在 `design/references/bookhouse-interior-12-2026-12-20.jpg`、`bookhouse-interior-mobile-12-2026-12-20.jpg`。
+- 12 个功能房间全部成为桌面场景真实热点（/capsules /mood /letters /quiet /tree /topics /sounds /wall /postcards /card /games /box），手机房间导览同样列出全部 12 个；不再有“三个角落 + 其余 8 间待布置”的旧说法，也没有重复的额外入口。具体实际坐标表与验收见 DESIGN 11.14 / PROGRESS 最后一段。
 

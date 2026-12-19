@@ -20,7 +20,10 @@
     "verify:supabase:stage6": "node scripts/verify-supabase-stage6.mjs",
     "verify:supabase:games": "node scripts/verify-supabase-games.mjs",
     "verify:games-browser": "node scripts/verify-games-browser.mjs",
-    "verify:games-flows": "node scripts/verify-games-flows.mjs"
+    "verify:games-flows": "node scripts/verify-games-flows.mjs",
+    "verify:games-catch-e2e": "node scripts/verify-games-catch-e2e.mjs",
+    "verify:tree-visual": "node scripts/verify-tree-visual.mjs",
+    "verify:stage8": "node scripts/verify-stage8.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

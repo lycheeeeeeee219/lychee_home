@@ -32,7 +32,6 @@ export function SiteFooter() {
             className="inline-flex min-h-11 items-center rounded-md px-1 transition-colors hover:text-ink"
           >
             小屋说明与隐私
-            <span className="ml-1.5 text-xs">（正在布置）</span>
           </Link>
         </div>
       </div>

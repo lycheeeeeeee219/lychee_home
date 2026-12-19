@@ -19,7 +19,7 @@ export interface RoomGroup {
 }
 
 /** 不依赖后端就已开放的房间。 */
-export const coreOpenRoomPaths = ['/mood', '/quiet', '/chat', '/quiz', '/box', '/games'] as const
+export const coreOpenRoomPaths = ['/mood', '/quiet', '/box', '/games'] as const
 
 /** 已实现前端与迁移、但要连上 Supabase 才真正开放的房间。 */
 export const backendRoomPaths = [
@@ -90,28 +90,14 @@ export const roomGroups: RoomGroup[] = [
         tone: 'leaf',
         blurb: '不想说话的时候，也可以只在这里待一会儿。',
       },
-      {
-        path: '/chat',
-        title: '轻聊天',
-        glyph: '聊',
-        tone: 'honey',
-        blurb: '几道轻轻的话题，选项都是预设的，不装成真人。',
-      },
     ],
   },
   {
     id: 'play',
     eyebrow: '玩一小会儿',
-    title: '不用动脑也可以',
-    description: '有一点小题目，也有一点不知道会摸到什么的小惊喜。',
+    title: '玩一小会儿',
+    description: '有一点不知道会摸到什么的小惊喜，也有三个一两分钟的小游戏。',
     rooms: [
-      {
-        path: '/quiz',
-        title: '默契测验',
-        glyph: '题',
-        tone: 'leaf',
-        blurb: '几道关于我的小问题，答错也没有红叉。',
-      },
       {
         path: '/box',
         title: '随机盲盒',
@@ -202,14 +188,6 @@ export const roomGroups: RoomGroup[] = [
   },
 ]
 
-export const aboutPlaceholder: PlaceholderPage = {
-  path: '/about',
-  title: '小屋说明与隐私',
-  glyph: '屋',
-  tone: 'leaf',
-  blurb: '以后会在这里说明小屋收集什么、不收集什么，以及怎样删掉自己留下的内容。',
-}
-
 export const placeholderPages: PlaceholderPage[] = [
   ...roomGroups
     .flatMap((group) => group.rooms)
@@ -218,5 +196,4 @@ export const placeholderPages: PlaceholderPage[] = [
         !isRoomOpen(room.path) &&
         !(implementedBackendRoomPaths as readonly string[]).includes(room.path),
     ),
-  aboutPlaceholder,
 ]

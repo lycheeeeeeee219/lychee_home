@@ -1,6 +1,6 @@
 # 上线部署（Vercel + Supabase）
 
-> 本文是从零上线步骤。**本机目前没有 Vercel 账号登录 / 凭据，也没有可用 Git 命令，所以还没有真实线上地址**；下面的上线、绑定域名、线上验收需要小荔枝本人操作。
+> 本文是从零上线步骤与交接。项目已有线上地址 <https://lycheehomeforlove.vercel.app/>（2026-12-20 曾确认可访问）；最新本地改动只有在推送到 GitHub `main` 并触发 Vercel 重新部署后才会更新线上。本机当前无法联网到 GitHub / Vercel，真实线上最新版本与生产备份仍待确认。
 
 ## 1. 准备
 
@@ -25,6 +25,8 @@
    3. `supabase/migrations/0003_stage5_wall_postcards.sql`
    4. `supabase/migrations/0004_stage6_tree_capsules.sql`
    5. `supabase/migrations/0005_stage7_admin_content.sql`
+   6. `supabase/migrations/0006_games_leaderboard.sql`
+   7. `supabase/migrations/0007_catch_speed_leaderboards.sql`
 
    全部都应显示成功。若执行到某步报错，先停止后面的步骤并看完整错误，不要跳过 RLS 或安全函数。
 6. 用主人邮箱在线上 `/admin/login` 登录一次（需要 Supabase 能发送 magic link）；把页面显示的账号 UUID 加入白名单。可在 SQL Editor 运行：
@@ -55,8 +57,8 @@
    保存后在 Deployments 里触发 Redeploy，环境变量只在新的构建里生效。
 5. 部署成功后先打开 Vercel 给的 `https://xxx.vercel.app`；回到 Supabase Authentication 把 Site URL / Redirect URLs 加上这个域名与 `/admin`，再等几十秒生效。
 6. 首次线上验收：
-   - 首页 → 轻推木门 → 室内导览 13 个入口；
-   - 在 `/mood` 记一次心情、在 `/quiz` 答一题；
+   - 首页 → 轻推木门 → 室内三个保留角落、游戏角与 8 个后端房间；旧 `/chat`、`/quiz` 应显示 404；
+   - 在 `/mood` 记一次心情、在 `/games/catch` 选档接一局；
    - 在 `/letters/new` 匿名写一封测试信；在 `/letters` 看到它；
    - 用主人邮箱登录 `/admin/login` → `/admin/inbox` 回复；朋友端重新打开 `/letters/:id` 能看到回信；
    - `/admin/wall` 审核一条留言、`/admin/tree` 隐藏再恢复一颗果子、`/admin/capsules` 空状态（不应出现未解锁或给未来自己的信）；
@@ -85,4 +87,11 @@ Vercel 项目 → Settings → Domains 添加域名，按界面提示去 DNS 服
 
 - 上线前请在 Supabase SQL Editor 执行 `supabase/migrations/0006_games_leaderboard.sql`（位于 0001～0005 之后），并确认 Supabase Auth 的 anonymous sign-in 开启（站内匿名功能本来就依赖它）。
 - 游戏角本地部分不需要新环境变量；小屋榜复用现有 `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`。不要把 `SUPABASE_SERVICE_ROLE_KEY` 放进前端环境变量。
+
+### 追加（2026-12-20）：0007 接荔枝五档榜迁移
+
+- 新的版本化迁移文件：`supabase/migrations/0007_catch_speed_leaderboards.sql`，请放在已执行的 `0006_games_leaderboard.sql` 之后、在 Supabase SQL Editor 执行。**不要改已执行的 0006，也不要重跑 0006。**
+- 迁移把原有 `catch` + `standard` 的成绩无损改到 `speed3`（正好 / 原始 1.00×），新接荔枝上传/查看/撤回/管理员筛选使用 `speed1`～`speed5` 五个内部键；记忆榜（`standard`）和灯阵三档榜保持不变。
+- 未执行 0007 前：接荔枝本机可正常玩、本机按档内保存；但公开榜新档位 RPC 会返回“未知的榜单”，上传 / 查看新五档榜不可用（旧 standard 仍是旧榜）。这不是配置错误，执行迁移后需按测试脚本重新验收。
+- 执行后在本地运行 `node $pnpm verify:supabase:games` 复验五档/权限；再跑 `verify-games-browser` 验证记忆榜、管理员页面不回归。
 

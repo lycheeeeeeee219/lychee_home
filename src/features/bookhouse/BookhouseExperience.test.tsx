@@ -6,7 +6,7 @@ import {
   BookhouseExperience,
   type BookhouseExperienceProps,
 } from './BookhouseExperience'
-import { bookhouseCornerPaths, bookhouseCorners } from './bookhouseRooms'
+import { bookhouseCorners } from './bookhouseRooms'
 
 const props: BookhouseExperienceProps = {
   titleLead: '晚安，',
@@ -14,9 +14,6 @@ const props: BookhouseExperienceProps = {
 }
 
 const allRooms = roomGroups.flatMap((group) => group.rooms)
-const pendingRooms = allRooms.filter(
-  (room) => !bookhouseCornerPaths.includes(room.path) && !isRoomOpen(room.path),
-)
 
 function renderBookhouse(initialState?: unknown) {
   const initialEntries = initialState
@@ -55,7 +52,7 @@ afterEach(() => {
 })
 
 describe('森林里的荔枝书屋', () => {
-  it('首屏是外景；点击轻推木门后会经过暖光与镜头推进，再进入室内五个角落', () => {
+  it('首屏是外景；点击轻推木门后会经过暖光与镜头推进，再进入室内仍在的角落', () => {
     vi.useFakeTimers()
     const { container } = renderBookhouse()
     const section = container.querySelector('#rooms')
@@ -63,7 +60,7 @@ describe('森林里的荔枝书屋', () => {
 
     expect(section).toHaveAttribute('data-bookhouse-view', 'exterior')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('晚安，来坐一会儿吧。')
-    expect(screen.queryByRole('navigation', { name: '书屋里的五个角落' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: '书屋里的角落' })).not.toBeInTheDocument()
 
     fireEvent.click(door)
     expect(door).toBeDisabled()
@@ -79,9 +76,9 @@ describe('森林里的荔枝书屋', () => {
       screen.getByRole('heading', { level: 1, name: '森林里的荔枝书屋' }),
     ).toHaveFocus()
     const hotspots = within(
-      screen.getByRole('navigation', { name: '书屋里的五个角落' }),
+      screen.getByRole('navigation', { name: '书屋里的角落' }),
     ).getAllByRole('link')
-    expect(hotspots).toHaveLength(5)
+    expect(hotspots).toHaveLength(bookhouseCorners.length)
     expect(new Set(hotspots.map((link) => link.getAttribute('href')))).toEqual(
       new Set(bookhouseCorners.map((corner) => corner.path)),
     )
@@ -93,7 +90,7 @@ describe('森林里的荔枝书屋', () => {
     expect(container.querySelector('.bookhouse-interior-curtain')).not.toBeInTheDocument()
   })
 
-  it('五个角落分别标明真实状态；其余 8 个仍在布置的入口从场景里的纸签打开，不丢原路由', () => {
+  it('12 个功能全部是场景里的真实热点，路径唯一、状态真实，不再出现重复入口', () => {
     vi.useFakeTimers()
     renderBookhouse()
     fireEvent.click(screen.getByRole('button', { name: /轻推木门/ }))
@@ -102,7 +99,7 @@ describe('森林里的荔枝书屋', () => {
     })
 
     const hotspots = within(
-      screen.getByRole('navigation', { name: '书屋里的五个角落' }),
+      screen.getByRole('navigation', { name: '书屋里的角落' }),
     ).getAllByRole('link')
     for (const corner of bookhouseCorners) {
       const room = allRooms.find((candidate) => candidate.path === corner.path)
@@ -121,23 +118,18 @@ describe('森林里的荔枝书屋', () => {
     expect(screen.getByRole('link', { name: /^心情签到.*可以进去/ })).toHaveClass(
       'bookhouse-hotspot--mood',
     )
-    expect(screen.getByRole('link', { name: /^默契测验.*可以进去/ })).toHaveClass(
-      'bookhouse-hotspot--quiz',
+    expect(screen.getByRole('link', { name: /^安静模式.*可以进去/ })).toHaveClass(
+      'bookhouse-hotspot--quiet',
     )
     expect(screen.getByRole('link', { name: /^随机盲盒.*可以进去/ })).toHaveClass(
       'bookhouse-hotspot--box',
     )
 
-    fireEvent.click(screen.getByRole('button', { name: /还有 8 间正在布置/ }))
-    const dialog = screen.getByRole('dialog', { name: '书屋还在添置的房间' })
-    const pendingLinks = within(dialog).getAllByRole('link')
-    expect(pendingLinks).toHaveLength(8)
-    expect(new Set(pendingLinks.map((link) => link.getAttribute('href')))).toEqual(
-      new Set(pendingRooms.map((room) => room.path)),
+    expect(hotspots).toHaveLength(12)
+    expect(new Set(hotspots.map((link) => link.getAttribute('href')))).toEqual(
+      new Set(bookhouseCorners.map((corner) => corner.path)),
     )
-    for (const link of pendingLinks) {
-      expect(link).toHaveTextContent('正在布置')
-    }
+    expect(screen.queryByRole('button', { name: /正在布置/ })).not.toBeInTheDocument()
 
     const allPaths = screen
       .getAllByRole('link')
@@ -180,7 +172,7 @@ describe('森林里的荔枝书屋', () => {
     expect(screen.queryByRole('button', { name: /轻推木门/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: '回到林间' })).toBeInTheDocument()
     expect(
-      screen.getByRole('navigation', { name: '书屋里的五个角落' }),
+      screen.getByRole('navigation', { name: '书屋里的角落' }),
     ).toBeInTheDocument()
   })
 
@@ -219,8 +211,7 @@ describe('森林里的荔枝书屋', () => {
     expect(new Set(links.map((link) => link.getAttribute('href')))).toEqual(
       new Set(allRooms.map((room) => room.path)),
     )
-    expect(directory).toHaveTextContent('还有 8 间正在布置')
-    expect(directory?.querySelector('details')).toHaveAttribute('open')
+    expect(directory?.querySelector('details')).not.toBeInTheDocument()
     expect(within(directory as HTMLElement).getAllByRole('link')).toHaveLength(allRooms.length)
     expect(within(directory as HTMLElement).getByRole('link', { name: /^心情签到/ })).toHaveAttribute(
       'href',
@@ -261,7 +252,7 @@ describe('森林里的荔枝书屋', () => {
     expect(image.getAttribute('srcset')).toContain('bookhouse-exterior-2000.webp 2000w')
   })
 
-  it('五个角落的百分比锚点都在舞台内、不贴边、彼此不重叠，高度有变化', () => {
+  it('仍在的三个角落锚点都在舞台内、不贴边、彼此不重叠，高度有变化', () => {
     for (const corner of bookhouseCorners) {
       expect(corner.left).toBeGreaterThanOrEqual(2)
       expect(corner.top).toBeGreaterThanOrEqual(2)
@@ -284,6 +275,6 @@ describe('森林里的荔枝书屋', () => {
     }
 
     const tops = new Set(bookhouseCorners.map((corner) => corner.top))
-    expect(tops.size).toBeGreaterThanOrEqual(4)
+    expect(tops.size).toBeGreaterThanOrEqual(3)
   })
 })
