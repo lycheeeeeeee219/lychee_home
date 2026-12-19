@@ -124,6 +124,7 @@ export function CatchGamePage() {
   const [best, setBest] = useState<CatchBest | null>(() => readGameBests().catch)
   const [newRecord, setNewRecord] = useState(false)
   const [runId, setRunId] = useState(0)
+  const [hud, setHud] = useState({ score: 0, combo: 0, remaining: 60 })
   const phaseRef = useRef<CatchPhase>('ready')
   const itemsRef = useRef<FallingItem[]>([])
   const basketXRef = useRef(WIDTH / 2)
@@ -137,6 +138,7 @@ export function CatchGamePage() {
   const maxComboRef = useRef(0)
   const nextIdRef = useRef(1)
   const draggingRef = useRef(false)
+  const lastHudAtRef = useRef(0)
 
   function stopRaf() {
     if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
@@ -154,6 +156,7 @@ export function CatchGamePage() {
     if (recorded.improved) writeGameBests(recorded.bests)
     setBest(recorded.bests.catch)
     setNewRecord(recorded.improved)
+    setHud({ score: final.score, combo: 0, remaining: 0 })
     const canvas = canvasRef.current
     if (canvas) drawGame(canvas.getContext('2d')!, itemsRef.current, basketXRef.current, CATCH_DURATION_MS)
   }
@@ -193,10 +196,11 @@ export function CatchGamePage() {
 
   function frame(now: number) {
     if (phaseRef.current !== 'playing') return
-    const rawDelta = Math.max(0, (now - lastTsRef.current) / 1000)
+    const rawDeltaMs = Math.max(0, now - lastTsRef.current)
+    const rawDelta = rawDeltaMs / 1000
     lastTsRef.current = now
     const delta = Math.min(rawDelta, 0.08)
-    elapsedRef.current += rawDelta
+    elapsedRef.current += rawDeltaMs
     if (elapsedRef.current >= CATCH_DURATION_MS) {
       finishGame()
       return
@@ -229,6 +233,14 @@ export function CatchGamePage() {
       }
     }
     if (caught.size > 0) itemsRef.current = itemsRef.current.filter((item) => !caught.has(item.id))
+    if (now - lastHudAtRef.current >= 200) {
+      lastHudAtRef.current = now
+      setHud({
+        score: scoreRef.current,
+        combo: comboRef.current,
+        remaining: Math.max(0, Math.ceil((CATCH_DURATION_MS - elapsedRef.current) / 1000)),
+      })
+    }
     const canvas = canvasRef.current
     if (canvas) drawGame(canvas.getContext('2d')!, itemsRef.current, basketXRef.current, elapsedRef.current)
     rafRef.current = requestAnimationFrame(frame)
@@ -245,6 +257,8 @@ export function CatchGamePage() {
     basketXRef.current = WIDTH / 2
     setResult(null)
     setNewRecord(false)
+    lastHudAtRef.current = 0
+    setHud({ score: 0, combo: 0, remaining: 60 })
     setRunId((value) => value + 1)
     phaseRef.current = 'playing'
     setPhase('playing')
@@ -319,6 +333,11 @@ export function CatchGamePage() {
         </header>
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.72fr)] lg:items-start">
           <section aria-label="接住一篮小甜游戏" className="rounded-card border border-line bg-paper p-4 shadow-paper sm:p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-[16px] border border-line bg-paper-deep px-3.5 py-2.5 text-sm leading-6 text-ink" aria-label="本局进度">
+              <span>得分 <strong className="font-display text-lg text-ink">{hud.score}</strong></span>
+              <span>连击 <strong className="font-display text-lg text-ink">{hud.combo}</strong></span>
+              <span>剩余 <strong className="font-display text-lg text-ink">{hud.remaining}</strong> 秒</span>
+            </div>
             <div className="relative mx-auto w-full max-w-[360px] overflow-hidden rounded-[22px] border border-line bg-paper-deep">
               <canvas
                 ref={canvasRef}
@@ -339,7 +358,7 @@ export function CatchGamePage() {
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-paper/85 p-5 text-center">
                   <p className="font-display text-2xl font-semibold text-ink">准备好小篮子了吗？</p>
                   <p className="max-w-xs text-sm leading-7 text-muted">金色荔枝一颗顶三分；连续接住越多，单颗得分越高，最多三倍。</p>
-                  <button type="button" onClick={startGame} className={buttonClassName({ variant: 'primary' })}>开始接荔枝</button>
+                  <button type="button" onClick={startGame} aria-label="开始接荔枝，60 秒一局" className={buttonClassName({ variant: 'primary', className: 'min-w-48 text-base' })}>开始接荔枝（60 秒）</button>
                 </div>
               ) : null}
               {phase === 'paused' ? (
@@ -353,7 +372,6 @@ export function CatchGamePage() {
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
               {phase === 'playing' ? <button type="button" onClick={pauseGame} className={buttonClassName({ variant: 'secondary' })}>暂停</button> : null}
               {phase === 'paused' ? <button type="button" onClick={resumeGame} className={buttonClassName({ variant: 'primary' })}>继续</button> : null}
-              {phase === 'ready' ? <button type="button" onClick={startGame} className={buttonClassName({ variant: 'primary' })}>开始接荔枝</button> : null}
               {phase === 'finished' ? null : <p className="text-xs leading-6 text-muted">空格也可以暂停 / 继续</p>}
             </div>
             {phase === 'finished' && result ? (

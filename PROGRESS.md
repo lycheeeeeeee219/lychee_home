@@ -379,3 +379,41 @@
 - 待迁移执行后还需补：两个匿名会话 + 管理员会话的真实 RPC / 权限验证、游戏浏览器全流程（390 / 1440、键盘、减动效、离开清理、上传前确认信息、并发 / 频率错误提示、断网 / 未配置降级）、更新 PROGRESS 的最终通过数和验收结论。
 - 当前状态：**游戏角和本地游戏已实现；小屋榜数据库迁移待执行、待小荔枝验收。**
 
+### 真实数据库双会话权限与浏览器端到端补验（2026-12-20，已通过，待小荔枝验收）
+
+- 新增 [scripts/verify-supabase-games.mjs](./scripts/verify-supabase-games.mjs)（`pnpm verify:supabase:games`）与 [scripts/verify-games-browser.mjs](./scripts/verify-games-browser.mjs)（`pnpm verify:games-browser`，`BASE_URL` 默认 `http://127.0.0.1:4173`）。两者用 `.env.local` 的真实 Supabase 项目与 `service_role` 只在本地创建/清理临时数据；不输出密钥。
+- `node scripts/verify-supabase-games.mjs`：**31/31 通过**；日志 `artifacts/qa/games-supabase-verify.log`。覆盖：
+  - 真实匿名 A / B 会话与现有 `admin_users` 白名单临时管理员；公开未登录访问可读榜且 `me=null`、`is_self=false`、无 `user_id/hidden_by/email`；
+  - 匿名 / 已登录匿名会话均不能直接 SELECT / INSERT / UPDATE / DELETE `game_scores`；未登录 / A / B 都不能调用管理员列表 / 隐藏 / 删除函数；伪造 `p_user_id` 被拒；
+  - 未知榜单、越界分数、接荔枝缺字段、记忆步数 <6、非法灯阵难度、空白/超长/控制字符昵称被服务端拒绝；
+  - 首次上传返回服务端最好成绩、首尾空白由服务端 trim；同一用户同一榜 2 秒内重复提交被拒绝；更高分/更高连击更新；更差成绩不覆盖分数/连击/昵称并返回服务端真实最好成绩；
+  - A/B 记忆、三档灯阵、接荔枝各类成绩；公开榜 `is_self` 按当前会话标记；接荔枝同分同连击更早在前；记忆同步数用时短在前；灯阵按步数；三档灯阵各自记录互不覆盖；
+  - `me` 返回真实名次；分页 offset 1 取到 rank 2；请求 `limit=999` 最多返回 20；
+  - 管理员能看全部/按游戏与难度筛选；隐藏后公开榜不再出现且总数 -1、本人只显示“已隐藏、未上榜”、管理员筛选仍能看到隐藏；恢复后公开重新出现；管理员删除后公开与管理员列表都消失；
+  - 并发提交更好（8 步）/更差（20 步）灯阵成绩后仅一个唯一行，最终保留 8 步（更好成绩未被差成绩覆盖）；
+  - A 撤回自己的接荔枝/记忆成绩成功并消失，B 同榜成绩保留；A 重复撤回返回 false 不误删 B；B 撤回自己的成功；不同榜单互不影响。
+  - 清理后实测 `game_scores` 总数 0、`admin_users` 剩余 1（只有既有主人），无临时用户/临时管理员残留。
+- `BASE_URL=http://127.0.0.1:4173 node scripts/verify-games-browser.mjs`：**29/29 通过**；日志 `artifacts/qa/games-browser-e2e.log`。在本地生产预览（最新构建、真实 Supabase、真实匿名会话）：
+  - 390px 手机实际完成翻翻记忆抽屉（真实配对 6 对），完成后检查未点击上传前 `submit_game_score` 请求数为 0（不自动上传）；上传区说明公开内容与隐私提醒；主动上传后显示服务端昵称与名次；本机最佳仍保留在 `xlz-house:game-bests`；
+  - 另一个独立 Edge context（未登录访客）在记忆榜看到 A 的昵称、步数/用时和名次；A 的榜页显示“我的最好成绩与名次”；撤回弹层二次确认并说明匿名身份无法跨设备找回；确认后 A 从公开榜消失、本机最佳仍在、B 浏览器刷新后消失；A 可重新主动上传，B 再次可见；
+  - 临时真实管理员（`admin_users` 白名单，密码登录获取真实 session）在 1440px `/admin/games` 看到真实成绩；点“隐藏”后提示并标为已隐藏，B 公开榜消失，A 本人榜页显示“小屋主人已隐藏，不计入公开名次”；点“恢复显示”后 B 再次看到；点“删除”经二次确认后 B 消失；
+  - 另开 1440px 桌面匿名会话实际完成一局记忆游戏、主动上传、B 看到桌面成绩与名次、桌面榜页撤回成功、B 刷新后消失；
+  - 全程 pageerror / console error 为 0；脚本 finally 清理成绩与临时用户。
+- 说明 / 本轮未覆盖：浏览器 E2E 在本地生产预览 `4173` 运行（真实 Supabase），不是从本机直接访问 Vercel 线上域名（本机到 Vercel 的网络受限；线上页面/资源可访问性已另行确认）。管理员 E2E 通过真实临时管理员密码会话验证后台操作；没有重测邮箱 magic link 邮件登录。接荔枝 60 秒完整一局、三档灯阵完整通关、键盘/减少动效/离开页面清理等逐项新游戏浏览器流程仍待补验。本轮未改业务/权限/旧功能与阶段 4～8 状态；所有自定义示例仍保留。
+- 当前状态：**体验优化的游戏角与公开小屋榜已完成真实数据库双会话权限 + 浏览器上传/撤回/管理员隐藏恢复删除端到端验收；待小荔枝验收。**
+
+### 接荔枝计时 bug 修复 + 游戏玩法专项浏览器验收（2026-12-20）
+
+- 反馈根因：`CatchGamePage` 的帧循环把 `now - lastTs` 换算成秒后累加到 `elapsedRef`，但 `CATCH_DURATION_MS`、`catchSpawnIntervalMs`、`catchFallSpeed` 和计时显示全部按毫秒设计；因此实际要等约 900 秒才生成第一颗荔枝、60 秒结束也要等 60000 秒。已改为用 `rawDeltaMs` 累加毫秒（物理积分仍用秒），并补 HUD 每 200ms 刷新。
+- UI 修正：开始前只保留一个醒目的“开始接荔枝（60 秒）”按钮（原来画面遮罩和画布下方各有一个同名按钮）；画面上方新增实时的得分 / 连击 / 剩余秒数 HUD，暂停、继续、再来一局会正确重置。
+- 新增 [scripts/verify-games-flows.mjs](./scripts/verify-games-flows.mjs)（`pnpm verify:games-flows`）并在最终生产预览上运行：**35/35 通过**；日志 `artifacts/qa/games-flows-browser.log`。覆盖：
+  - 390px 接荔枝唯一开始按钮、开始前 HUD 为 60 秒；开始 1.5 秒后剩余 59 秒，实际 canvas 出现普通 / 金色荔枝像素（悬浮未接也算真实掉落）；空格暂停后遮罩出现、计时与掉落物位置完全不动；再按空格计时继续；→ / A / D 键盘可操作不抛错；
+  - 用真实墙钟等完整 60 秒一局：结束后显示得分、最高连击、本机最好 / 新纪录，按钮有再来一局 / 看看小屋榜 / 回到游戏角 / 回书屋；结束后再等 1 秒 HUD 保持 0 秒不继续计分；版本化 `xlz-house:game-bests` 写入；再来一局归零并重新 60 秒；
+  - `prefers-reduced-motion` 下接荔枝仍可开始计时、没有运行中的动画、没有 audio 元素自动播放；
+  - 390px 灯阵 3×3 / 4×4 / 5×5 每一档都实际解出（从 DOM 读取初始灯态，脚本用追灯解法逐个点击按钮）：初始不全亮、全部点亮后每盏灯亮且按钮 disabled、各档本机最佳步数独立保存；3×3 验证“再点一盏新灯阵”生成新未完成盘面；
+  - 减少动效下记忆抽屉用键盘 Enter 翻第一张、Space 翻第二张并记 1 步；无运行中动画；重新洗牌后全部翻回、步数归零；
+  - 全程 pageerror / console error 0。
+- 修改后最终复验：`pnpm typecheck` 通过；`pnpm test` **36 个文件 166 项通过**；`pnpm build` **156 个模块**通过（主 JS 400.66 kB / gzip 125.82 kB；CSS 69.81 kB / gzip 14.36 kB）；在最终构建上重跑真实 Supabase 小屋榜端到端 `verify-games-browser.mjs` **29/29 再次通过**（日志 `artifacts/qa/games-browser-e2e.log`）。
+- 提交并推送：本地/远端 `main` 为 `75fc8f6`（`Fix catch game timing and verify game flows`），Vercel GitHub 状态显示 `lychee_home` 与 `lychee_home_for_love` 两个部署均 success；没有改旧阶段状态、没有改用户自定义 box.ts 的内容（保留在本地未提交变更中）。
+- 当前状态：**接荔枝已修复并有真实 60 秒完整一局证据；三档灯阵、减少动效 / 键盘路径通过；游戏角与小屋榜真实数据库和浏览器端到端均通过；待小荔枝验收。**
+
