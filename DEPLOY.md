@@ -1,6 +1,6 @@
 # 上线部署（Vercel + Supabase）
 
-> 本文是从零上线步骤与交接。项目已有线上地址 <https://lycheehomeforlove.vercel.app/>（2026-12-20 曾确认可访问）；最新本地改动只有在推送到 GitHub `main` 并触发 Vercel 重新部署后才会更新线上。本机当前无法联网到 GitHub / Vercel，真实线上最新版本与生产备份仍待确认。
+> 本文是从零上线步骤与交接。项目已有线上地址 <https://lycheehomeforlove.vercel.app/>（2026-12-20 曾确认可访问）。本轮提交 `bb9a8c0` 已推送到 GitHub `main`，Vercel `lychee_home_for_love` 与 `lychee_home` 两个项目状态均为 success。本机域名被 DNS 污染到错误 IP，无法在本机直连做最新线上页面 smoke；真实生产备份与恢复演练仍待按 BACKUP.md 操作。
 
 ## 1. 准备
 
