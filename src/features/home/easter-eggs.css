@@ -1,0 +1,66 @@
+.lychee-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lychee-rain__label {
+  position: absolute;
+  top: 0.9rem;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 2rem);
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--xlz-color-border-subtle, #e2d4be);
+  border-radius: 999px;
+  background: rgba(255, 249, 234, 0.96);
+  color: #4f3c2b;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(76, 48, 29, 0.16);
+}
+
+.lychee-rain__drop {
+  position: absolute;
+  top: -2.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 2px solid rgba(116, 49, 57, 0.45);
+  border-radius: 47% 53% 44% 56% / 55% 44% 56% 45%;
+  background: #d56568;
+  color: #fff3d4;
+  font-family: var(--xlz-font-display, serif);
+  font-size: 0.78rem;
+  line-height: 1;
+  box-shadow: 0 3px 8px rgba(84, 37, 38, 0.18);
+  animation-name: lychee-rain-fall;
+  animation-timing-function: ease-in;
+  animation-fill-mode: forwards;
+}
+
+@keyframes lychee-rain-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotate(-14deg);
+  }
+  10% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0.82;
+    transform: translateY(112vh) rotate(220deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lychee-rain__drop {
+    display: none;
+  }
+}

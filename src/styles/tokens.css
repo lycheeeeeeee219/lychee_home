@@ -1,0 +1,117 @@
+:root,
+[data-theme='day'] {
+  color-scheme: light;
+  --xlz-color-bg: #fff8ec;
+  --xlz-color-surface: #fffdf7;
+  --xlz-color-surface-raised: #fff3dd;
+  --xlz-color-text: #2e2a24;
+  --xlz-color-text-muted: #6b5e50;
+  --xlz-color-primary: #b8433f;
+  --xlz-color-primary-hover: #9c3533;
+  --xlz-color-on-primary: #fff9ef;
+  --xlz-color-accent: #35624a;
+  --xlz-color-on-accent: #fff9ef;
+  --xlz-color-accent-soft: #eaf1e4;
+  --xlz-color-primary-soft: #fbeae3;
+  --xlz-color-sand: #765335;
+  --xlz-color-sand-soft: #f4e7d8;
+  --xlz-color-dusk: #62486a;
+  --xlz-color-dusk-soft: #eee4ec;
+  --xlz-color-honey: #f2c45f;
+  --xlz-color-honey-soft: #fff1c9;
+  --xlz-color-on-honey: #382b12;
+  --xlz-color-on-honey-soft: #382b12;
+  --xlz-color-border-subtle: #e6d7c2;
+  --xlz-color-border-control: #9b8974;
+  --xlz-color-focus: #146c74;
+  --xlz-color-danger: #9e3636;
+  --xlz-color-on-danger: #fff9ef;
+  --xlz-color-overlay: rgba(46, 42, 36, 0.48);
+  --xlz-color-warm-haze: rgba(243, 169, 153, 0.25);
+  --xlz-color-honey-haze: rgba(242, 196, 95, 0.16);
+
+  --xlz-radius-xs: 6px;
+  --xlz-radius-sm: 10px;
+  --xlz-radius-md: 14px;
+  --xlz-radius-lg: 20px;
+  --xlz-radius-xl: 24px;
+  --xlz-radius-pill: 999px;
+
+  --xlz-shadow-sm: 0 1px 2px rgba(71, 45, 27, 0.06), 0 4px 12px rgba(71, 45, 27, 0.05);
+  --xlz-shadow-md: 0 8px 24px rgba(71, 45, 27, 0.09), 0 2px 4px rgba(71, 45, 27, 0.04);
+  --xlz-shadow-lg: 0 20px 56px rgba(71, 45, 27, 0.16), 0 4px 12px rgba(71, 45, 27, 0.06);
+  --xlz-shadow-focus: 0 0 0 3px var(--xlz-color-bg), 0 0 0 6px var(--xlz-color-focus);
+  --xlz-shadow-lamp: 0 0 24px rgba(242, 196, 95, 0.22);
+
+  --xlz-font-display: 'LXGW WenKai', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC',
+    'STSong', serif;
+  --xlz-font-body: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Hiragino Sans GB',
+    sans-serif;
+
+  --xlz-mascot-shell-top: #e98a8c;
+  --xlz-mascot-shell-mid: #e57d7f;
+  --xlz-mascot-shell-bottom: #f4d5a8;
+  --xlz-mascot-shell-arc: #c95f63;
+  --xlz-mascot-shell-shade: #d2696d;
+  --xlz-mascot-outline: #5b372d;
+  --xlz-mascot-branch: #80543e;
+  --xlz-mascot-branch-cut: #f6d79f;
+  --xlz-mascot-ring: #f4d598;
+  --xlz-mascot-leaf: #4c7a50;
+  --xlz-mascot-leaf-vein: #355e3e;
+  --xlz-mascot-face: #3c2923;
+  --xlz-mascot-cheek: #f3a497;
+  --xlz-mascot-halo: #f8d9b9;
+}
+
+[data-theme='night'] {
+  color-scheme: dark;
+  --xlz-color-bg: #10221b;
+  --xlz-color-surface: #182e25;
+  --xlz-color-surface-raised: #203a2f;
+  --xlz-color-text: #faf0de;
+  --xlz-color-text-muted: #c9bea9;
+  --xlz-color-primary: #f0a39a;
+  --xlz-color-primary-hover: #f7b6ad;
+  --xlz-color-on-primary: #311a18;
+  --xlz-color-accent: #a7d3ae;
+  --xlz-color-on-accent: #12261c;
+  --xlz-color-accent-soft: #233e33;
+  --xlz-color-primary-soft: #3a2826;
+  --xlz-color-sand: #e8c49e;
+  --xlz-color-sand-soft: #392f26;
+  --xlz-color-dusk: #d9bedf;
+  --xlz-color-dusk-soft: #322a39;
+  --xlz-color-honey: #f1c976;
+  --xlz-color-honey-soft: #383421;
+  --xlz-color-on-honey: #2d2414;
+  --xlz-color-on-honey-soft: #f3e0ab;
+  --xlz-color-border-subtle: #365346;
+  --xlz-color-border-control: #6e8d7b;
+  --xlz-color-focus: #79d4d3;
+  --xlz-color-danger: #f2a6a0;
+  --xlz-color-on-danger: #311a18;
+  --xlz-color-overlay: rgba(5, 15, 11, 0.66);
+  --xlz-color-warm-haze: rgba(240, 163, 154, 0.11);
+  --xlz-color-honey-haze: rgba(241, 201, 118, 0.09);
+
+  --xlz-shadow-sm: 0 2px 8px rgba(0, 8, 5, 0.24);
+  --xlz-shadow-md: 0 12px 30px rgba(0, 8, 5, 0.3);
+  --xlz-shadow-lg: 0 24px 64px rgba(0, 8, 5, 0.44);
+  --xlz-shadow-lamp: 0 0 28px rgba(241, 201, 118, 0.2);
+
+  --xlz-mascot-shell-top: #d97b7e;
+  --xlz-mascot-shell-mid: #cd6d72;
+  --xlz-mascot-shell-bottom: #e0bd91;
+  --xlz-mascot-shell-arc: #ad4f58;
+  --xlz-mascot-shell-shade: #b75c65;
+  --xlz-mascot-outline: #3f251f;
+  --xlz-mascot-branch: #6c4635;
+  --xlz-mascot-branch-cut: #dfbd88;
+  --xlz-mascot-ring: #dfbd88;
+  --xlz-mascot-leaf: #426b4b;
+  --xlz-mascot-leaf-vein: #2e503a;
+  --xlz-mascot-face: #321f1b;
+  --xlz-mascot-cheek: #d9857e;
+  --xlz-mascot-halo: #b8845d;
+}

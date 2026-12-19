@@ -1,0 +1,173 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@theme inline {
+  --color-canvas: var(--xlz-color-bg);
+  --color-paper: var(--xlz-color-surface);
+  --color-paper-deep: var(--xlz-color-surface-raised);
+  --color-ink: var(--xlz-color-text);
+  --color-muted: var(--xlz-color-text-muted);
+  --color-lychee: var(--xlz-color-primary);
+  --color-lychee-deep: var(--xlz-color-primary-hover);
+  --color-lychee-soft: var(--xlz-color-primary-soft);
+  --color-on-lychee: var(--xlz-color-on-primary);
+  --color-leaf: var(--xlz-color-accent);
+  --color-on-leaf: var(--xlz-color-on-accent);
+  --color-leaf-soft: var(--xlz-color-accent-soft);
+  --color-sand: var(--xlz-color-sand);
+  --color-sand-soft: var(--xlz-color-sand-soft);
+  --color-dusk: var(--xlz-color-dusk);
+  --color-dusk-soft: var(--xlz-color-dusk-soft);
+  --color-honey: var(--xlz-color-honey);
+  --color-honey-soft: var(--xlz-color-honey-soft);
+  --color-on-honey: var(--xlz-color-on-honey);
+  --color-on-honey-soft: var(--xlz-color-on-honey-soft);
+  --color-line: var(--xlz-color-border-subtle);
+  --color-line-strong: var(--xlz-color-border-control);
+  --color-focus: var(--xlz-color-focus);
+  --color-danger: var(--xlz-color-danger);
+  --color-on-danger: var(--xlz-color-on-danger);
+  --color-overlay: var(--xlz-color-overlay);
+
+  --font-display: var(--xlz-font-display);
+  --font-sans: var(--xlz-font-body);
+
+  --radius-button: var(--xlz-radius-md);
+  --radius-card: var(--xlz-radius-xl);
+  --radius-tag: var(--xlz-radius-pill);
+
+  --shadow-paper: var(--xlz-shadow-sm);
+  --shadow-lifted: var(--xlz-shadow-md);
+  --shadow-float: var(--xlz-shadow-lg);
+  --shadow-lamp: var(--xlz-shadow-lamp);
+
+  --breakpoint-sm: 30rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 90rem;
+}
+
+@layer base {
+  html {
+    background-color: var(--xlz-color-bg);
+    color: var(--xlz-color-text);
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background-color: var(--xlz-color-bg);
+    background-image:
+      radial-gradient(42rem 30rem at 106% -4%, var(--xlz-color-warm-haze) 0%, transparent 64%),
+      radial-gradient(36rem 28rem at -10% 42%, var(--xlz-color-honey-haze) 0%, transparent 65%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    color: var(--xlz-color-text);
+    font-family: var(--xlz-font-body);
+    font-size: 1rem;
+    line-height: 1.8;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  #root {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background-color: var(--xlz-color-honey);
+    color: var(--xlz-color-on-honey);
+  }
+
+  :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--xlz-color-focus);
+    outline-offset: 3px;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  img,
+  svg {
+    display: block;
+  }
+}
+
+@layer components {
+  .page-shell {
+    width: 100%;
+    max-width: 75rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 48rem) {
+    .page-shell {
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .page-shell {
+      padding-inline: 3rem;
+    }
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    transform: translateY(-180%);
+    border-radius: var(--xlz-radius-md);
+    background: var(--xlz-color-surface);
+    color: var(--xlz-color-text);
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    box-shadow: var(--xlz-shadow-md);
+    transition: transform 160ms ease;
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  .hero-halo {
+    background: radial-gradient(
+      circle at 38% 30%,
+      color-mix(in srgb, var(--xlz-color-surface) 75%, white 25%) 0%,
+      var(--xlz-mascot-halo) 47%,
+      color-mix(in srgb, var(--xlz-mascot-halo) 55%, transparent) 66%,
+      transparent 73%
+    );
+  }
+
+  .hero-orbit {
+    border: 1px dashed color-mix(in srgb, var(--xlz-color-primary) 28%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

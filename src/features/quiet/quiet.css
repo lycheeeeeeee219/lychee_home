@@ -1,0 +1,143 @@
+.quiet-breath {
+  position: relative;
+  display: grid;
+  width: min(68vw, 17rem);
+  aspect-ratio: 1;
+  place-items: center;
+  margin-inline: auto;
+}
+
+.quiet-breath__ring {
+  position: absolute;
+  border: 1px solid color-mix(in srgb, var(--xlz-color-accent) 32%, transparent);
+  border-radius: 999px;
+}
+
+.quiet-breath__ring--outer {
+  inset: 0;
+}
+
+.quiet-breath__ring--middle {
+  inset: 11%;
+  border-style: dashed;
+  opacity: 0.62;
+}
+
+.quiet-breath__orb {
+  position: relative;
+  display: grid;
+  width: 66%;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--xlz-color-accent) 38%, transparent);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle at 37% 29%,
+    color-mix(in srgb, var(--xlz-color-surface) 66%, white 34%) 0%,
+    var(--xlz-color-honey-soft) 48%,
+    var(--xlz-color-accent-soft) 100%
+  );
+  box-shadow:
+    0 0 0 0.75rem color-mix(in srgb, var(--xlz-color-accent-soft) 55%, transparent),
+    0 1.25rem 3.5rem color-mix(in srgb, var(--xlz-color-accent) 14%, transparent);
+  transform: scale(0.86);
+}
+
+.quiet-breath__orb::after {
+  width: 36%;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--xlz-color-accent) 42%, transparent);
+  border-radius: 999px;
+  content: '';
+  opacity: 0.75;
+}
+
+.quiet-breath--active .quiet-breath__orb {
+  animation: quiet-breathe 9s ease-in-out infinite;
+}
+
+.quiet-breath--active .quiet-breath__ring--middle {
+  animation: quiet-ring 9s ease-in-out infinite;
+}
+
+.quiet-pocket {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--xlz-color-border-subtle);
+  border-radius: 1.5rem 1.5rem 2.5rem 2.5rem;
+  background:
+    radial-gradient(
+      18rem 8rem at 50% -1rem,
+      color-mix(in srgb, var(--xlz-color-primary-soft) 70%, transparent),
+      transparent 78%
+    ),
+    var(--xlz-color-surface-raised);
+}
+
+.quiet-pocket__stitch {
+  position: absolute;
+  top: 0.7rem;
+  right: 1rem;
+  left: 1rem;
+  border-top: 1px dashed color-mix(in srgb, var(--xlz-color-border-control) 65%, transparent);
+}
+
+.quiet-token {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border: 1px solid var(--xlz-color-border-subtle);
+  border-radius: 999px;
+  background: var(--xlz-color-surface);
+  box-shadow: var(--xlz-shadow-sm);
+  animation: quiet-token-in 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes quiet-breathe {
+  0%,
+  100% {
+    transform: scale(0.86);
+  }
+  45%,
+  55% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes quiet-ring {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.94);
+  }
+  45%,
+  55% {
+    opacity: 0.9;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes quiet-token-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.4rem) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiet-breath__orb,
+  .quiet-breath__ring--middle,
+  .quiet-token {
+    animation: none !important;
+  }
+
+  .quiet-breath__orb {
+    transform: none;
+  }
+}
