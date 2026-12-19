@@ -21,7 +21,7 @@
 | 5 | 今日话题、夸夸/话题留言墙和明信片墙 | 待验收 | 2026-12-19 真实 A/B/公开访客/临时管理员权限验收 16/16；真实浏览器端到端 21/21（提交、待审核隔离、通过 / 驳回 / 隐藏 / 删除）；失败 / 刷新草稿 / 重试 5/5；27 文件 133 项测试、131 模块构建、开发 / 生产各 177/177 浏览器验收通过 |
 | 6 | 共同荔枝树和时空糖罐 | 待验收 | 2026-12-19 真实权限验收 23/23（并发挂果子槽位与计数、A/B 隔离、管理员隐藏 / 删除、糖罐服务端解锁与受控读取、分享仍走审核）；真实浏览器端到端 10/10；30 文件 144 项测试、138 模块构建、配置模式开发 / 生产各 180/180 通过；阶段 7 尚未开始 |
 | 7 | 声音、彩蛋、纪念卡与体验打磨 | 待验收 | 2026-12-19 声音角落（本机合成雨声、点击播放、静音 / 音量记忆、切页暂停）、两个彩蛋、来访纪念卡（PNG / 复制）、管理员 `/admin/content` 盲盒 / 声音文字维护、13 个房间全开；33 文件 150 项测试、145 模块构建、开发 / 生产各 178/178、移动端 Lighthouse 性能 99 / 无障碍 100 / 最佳实践 100 / SEO 100；仍有非阻塞打磨项，等小荔枝确认 |
-| 8 | 上线、备份和交接 | 待验收（本地预检通过；已推送部署且 Vercel success；线上 smoke / 生产备份待确认） | 2026-12-20 `/about` 完成、本地预检 26/26、总回归 172/172、144 项测试、152 模块构建通过；本地提交合并远端记录后推送 `bb9a8c0`（main），Vercel 两项目 status success。本机域名 DNS 被污染无法直连线上 smoke；生产备份/恢复未实际执行。 |
+| 8 | 上线、备份和交接 | 待验收（本地预检通过；已推送部署且 Vercel success；REST 业务数据备份完成；线上 smoke / 完整 dump 恢复演练待确认） | 2026-12-20 `/about` 完成、本地预检 26/26、总回归 172/172、144 项测试、152 模块构建通过；推送 `8512ccf`（main）Vercel 两项目 status success。另通过 service_role REST 只读导出 11 表 + Auth 用户清单并 SHA-256 校验到 `artifacts/backups/`；不是完整 pg_dump，未做恢复演练。本机 DNS 被污染无法直连线上 smoke。 |
 
 ## 分阶段验收清单
 
@@ -537,3 +537,10 @@
 - 本地提交 `797c4c0` 后 fetch 到远端 `1978199` 文档提交；本地已包含该 PROGRESS 追加内容，使用 `git merge --allow-unrelated-histories -s ours origin/main` 保留双方历史并维护本地已验收树。合并后 `main` 提交为 **`bb9a8c076ab7df1c3dbf499f8fc902b7f4cf398f`**，已推送 `1978199..bb9a8c0 main -> main`。
 - GitHub commit status API 查询该提交：`Vercel – lychee_home_for_love` 与 `Vercel – lychee_home` 均从 pending 变为 **success（Deployment has completed）**。这只证明 Vercel 部署成功；本机 DNS 把 `lycheehomeforlove.vercel.app` 解析到错误 IP（199.59.149.136 / Facebook 段），`curl` 与 web_fetch 均超时，无法在本机对最新线上页面做直接 smoke / 抓取资源哈希。用常见 Vercel 任播 IP 直连也被网络重置。**最新线上页面实际可访问性、线上深链接刷新、线上回调仍需在可访问网络 / 小荔枝设备确认。**
 - 推送只包含本轮交付代码、文档、测试与正式站内素材；`.env.local`、artifacts、待替换素材未跟踪图片未提交。未做真实生产备份，未关闭/修改任何 RLS。
+
+### 阶段 8｜真实生产 REST 只读数据备份（2026-12-20）
+
+- 新增 `scripts/backup-supabase-rest.mjs`（`pnpm backup:supabase:rest`）：仅用已配置的本机 `.env.local` 中 `VITE_SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`，对 11 张 public 业务表只读 GET 并用 Auth admin listUsers 只读导出用户清单；不打印数据/邮箱、不修改生产数据库。
+- 实际导出到被忽略的 `artifacts/backups/supabase-rest-2026-12-19T19-34-21/`：profiles 0、admin_users 1、letters 0、letter_replies 0、hugs 0、wall_posts 0、postcards 0、tree_fruits 0、time_capsules 0、site_content_settings 0、game_scores 0；Auth 用户 1。每张表 JSON 解析 / 行数 / 主键唯一性 / SHA-256 与 manifest 重新核对全部通过（备份日志 `artifacts/qa/stage8-supabase-backup.log`；不输出敏感内容）。
+- **边界与未完成：** 这是 REST JSON 业务数据备份，不含 schema / RLS / 函数 / Storage / Auth 密码哈希，不能直接替代 `pg_dump`；本机无数据库密码 / `pg_dump` / Supabase CLI，**完整数据库 dump 与独立临时项目恢复演练仍未执行**。BACKUP.md 已补充这次实际备份记录和第 6 节限制；完整恢复仍需小荔枝按 BACKUP.md 操作。
+- 真实线上：main 已到 `8512ccf`，Vercel 两项目 status success；本机 DNS 把域名解析到错误 IP，最新线上页面无法在本机直连 smoke，仍需小荔枝从可访问网络确认（含 /about、新树、五档速度、深链接与 admin 回调）。

@@ -1,6 +1,6 @@
 # 备份与恢复
 
-> 备份是主人自己的定期操作。本机没有可直接使用的 `pg_dump` / Supabase CLI / 数据库密码，**本轮没有替小荔枝实际导出生产备份**；下面给出可直接照做的两种方法与恢复步骤。执行前确认你使用的是当前要备份的 Supabase 项目。
+> 备份是主人自己的定期操作。2026-12-20 已通过 service_role 的 REST 只读接口实际导出全部 11 张 public 业务表与 Auth 用户清单到本机被忽略的 `artifacts/backups/supabase-rest-2026-12-19T19-34-21/`（11 个表 JSON + auth-users.json + manifest.json），全量 SHA-256 校验一致。**这是 JSON 业务数据备份，不是可独立重建的完整数据库 dump**：不含 schema / RLS / 函数 / 密码哈希，不能替代下面的 pg_dump + 恢复演练。本机没有可直接使用的 `pg_dump` / Supabase CLI / 数据库密码，真实完整 dump 与恢复演练仍待小荔枝按本文在 Supabase 控制台/装了 PostgreSQL 客户端的电脑操作。
 
 ## 1. 最简单：Supabase 控制台备份 / 表导出
 
@@ -55,3 +55,11 @@ supabase db dump --db-url "<你的完整数据库连接串>" -f .\backups\schema
 
 - 本机 `artifacts/qa/` 中保留了各阶段浏览器验收日志、截图、Lighthouse JSON（不是数据库备份，仅验收证据）。
 - `supabase/migrations/0001`～`0005` 是完整数据库结构 / 权限的版本化重建来源；**它们不包含用户数据**，所以仍需上面的数据备份。
+
+
+## 6. 2026-12-20 已执行的 REST 只读数据备份
+
+- 命令：`pnpm backup:supabase:rest`（等价 `node scripts/backup-supabase-rest.mjs`）。读取本机 `.env.local` 的 `VITE_SUPABASE_URL` 与 `SUPABASE_SERVICE_ROLE_KEY`，只做 GET / Auth admin listUsers，不写数据库；不打印任何表内容或邮箱。
+- 实际导出目录：`artifacts/backups/supabase-rest-2026-12-19T19-34-21/`（被 `.gitignore` 的 `artifacts/` 忽略，含私信和糖罐正文时属敏感文件，不提交、不分享）。
+- 结果：11 张 public 业务表全部导出：profiles 0、admin_users 1、letters 0、letter_replies 0、hugs 0、wall_posts 0、postcards 0、tree_fruits 0、time_capsules 0、site_content_settings 0、game_scores 0；Auth 用户清单 1 个。每张表做了 JSON 解析、行数、主键唯一性与 SHA-256 校验，manifest 全部一致。
+- **边界：** REST 导出不是完整数据库备份；没有表结构、RLS / 函数、Storage、Auth 密码哈希 / 登录配置，不能直接替代 `pg_dump`。真实恢复演练（在独立临时 Supabase 项目恢复后走匿名登录 / 写信 / 审核 / 糖罐 / 权力边界）未执行。请仍按第 1～4 节在 Dashboard / PostgreSQL 客户端完成完整 dump 与恢复演练；本备份可作为业务数据的手工 JSON 参考。

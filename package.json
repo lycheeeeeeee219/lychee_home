@@ -23,7 +23,8 @@
     "verify:games-flows": "node scripts/verify-games-flows.mjs",
     "verify:games-catch-e2e": "node scripts/verify-games-catch-e2e.mjs",
     "verify:tree-visual": "node scripts/verify-tree-visual.mjs",
-    "verify:stage8": "node scripts/verify-stage8.mjs"
+    "verify:stage8": "node scripts/verify-stage8.mjs",
+    "backup:supabase:rest": "node scripts/backup-supabase-rest.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
