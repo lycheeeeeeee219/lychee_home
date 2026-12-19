@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="shell" gradientUnits="userSpaceOnUse" x1="88" y1="68" x2="118" y2="174">
+      <stop offset="0" stop-color="#E98A8C" />
+      <stop offset=".48" stop-color="#E57D7F" />
+      <stop offset="1" stop-color="#F4D5A8" />
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="46" fill="#FFF8EC" />
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M120 68C133 48 156 35 184 33C183 54 164 74 123 77Z" fill="#4C7A50" stroke="#355E3E" stroke-width="5" />
+    <path d="M123 76C144 70 171 72 189 83C171 98 145 98 121 86Z" fill="#4C7A50" stroke="#355E3E" stroke-width="5" />
+    <path d="M84 73Q76 58 66.5 43.8M102 73Q101 48 99.2 29.6M118 73Q126 57 134.5 45" fill="none" stroke="#5B372D" stroke-width="12" />
+    <path d="M84 73Q76 58 66.5 43.8M102 73Q101 48 99.2 29.6M118 73Q126 57 134.5 45" fill="none" stroke="#80543E" stroke-width="7.4" />
+    <ellipse cx="64.8" cy="41.6" rx="5.5" ry="6.7" transform="rotate(-28 64.8 41.6)" fill="#F6D79F" stroke="#5B372D" stroke-width="3" />
+    <ellipse cx="99" cy="27.2" rx="5.7" ry="6.2" fill="#F6D79F" stroke="#5B372D" stroke-width="3" />
+    <ellipse cx="136.3" cy="43.2" rx="5.4" ry="6.6" transform="rotate(32 136.3 43.2)" fill="#F6D79F" stroke="#5B372D" stroke-width="3" />
+    <path d="M102 70.3C108.74 70.3 116.26 66.41 122.21 67.52C128.16 68.63 131.87 74.62 137.7 76.96C143.54 79.3 152.85 78.55 157.2 81.58C161.56 84.61 160.48 91.09 163.84 95.15C167.21 99.21 175.82 101.8 177.41 105.94C179 110.08 173.41 115.31 173.41 120C173.41 124.69 179 129.92 177.41 134.06C175.82 138.2 167.21 140.79 163.84 144.85C160.48 148.91 161.56 155.39 157.2 158.42C152.85 161.45 143.54 160.7 137.7 163.04C131.87 165.38 128.16 171.37 122.21 172.48C116.26 173.59 108.74 169.7 102 169.7C95.26 169.7 87.74 173.59 81.79 172.48C75.84 171.37 72.13 165.38 66.3 163.04C60.46 160.7 51.15 161.45 46.8 158.42C42.44 155.39 43.52 148.91 40.16 144.85C36.79 140.79 28.18 138.2 26.59 134.06C25 129.92 30.59 124.69 30.59 120C30.59 115.31 25 110.08 26.59 105.94C28.18 101.8 36.79 99.21 40.16 95.15C43.52 91.09 42.44 84.61 46.8 81.58C51.15 78.55 60.46 79.3 66.29 76.96C72.13 74.62 75.84 68.63 81.79 67.52C87.74 66.41 95.26 70.3 102 70.3Z" fill="url(#shell)" stroke="#5B372D" stroke-width="5" />
+  </g>
+  <g fill="#3C2923">
+    <ellipse cx="78.5" cy="112.5" rx="6.8" ry="10.5" />
+    <ellipse cx="125.5" cy="112.5" rx="6.8" ry="10.5" />
+    <circle cx="139" cy="123" r="3.4" />
+  </g>
+  <path d="M92 128Q102 138 112 128" fill="none" stroke="#3C2923" stroke-width="5" stroke-linecap="round" />
+</svg>
