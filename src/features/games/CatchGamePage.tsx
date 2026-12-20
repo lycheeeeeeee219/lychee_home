@@ -20,7 +20,7 @@ import {
   writeGameBests,
   type CatchBest,
 } from '../../lib/games'
-import { GameEndActions, GameTopLinks, LeaderboardUploadPanel, gameLeaderboardHref } from './GamesShared'
+import { GameEndActions, GameTopLinks, LeaderboardUploadAction, gameLeaderboardHref } from './GamesShared'
 
 const WIDTH = 360
 const HEIGHT = 540
@@ -146,7 +146,6 @@ export function CatchGamePage() {
     return catchBests[readCatchSpeed()] ?? null
   })
   const [newRecord, setNewRecord] = useState(false)
-  const [runId, setRunId] = useState(0)
   const [hud, setHud] = useState({ score: 0, combo: 0, remaining: 60 })
   const [spritesState, setSpritesState] = useState<'loading' | 'ready' | 'degraded'>('loading')
   const speedConfig = getCatchSpeedConfig(difficulty)
@@ -301,7 +300,6 @@ export function CatchGamePage() {
     lastHudAtRef.current = 0
     setHud({ score: 0, combo: 0, remaining: 60 })
     runSpeedRef.current = speedConfig
-    setRunId((value) => value + 1)
     phaseRef.current = 'playing'
     setPhase('playing')
     lastTsRef.current = performance.now()
@@ -505,6 +503,12 @@ export function CatchGamePage() {
                 <p className="text-sm leading-6 font-medium text-leaf">这一篮的收成</p>
                 <p className="mt-1 font-display text-3xl font-semibold text-ink">{result.score} 分</p>
                 <p className="mt-1 text-sm leading-7 text-muted">最高连击 {result.maxCombo} · {speedConfig.name} ×{speedConfig.multiplier.toFixed(2)} 本档最好 {best?.score ?? result.score} 分{newRecord ? ' · 新纪录！' : ''}</p>
+                <LeaderboardUploadAction
+                  key={`catch-upload-${difficulty}-${best?.achievedAt ?? 'none'}-${result.score}`}
+                  gameKey="catch"
+                  difficulty={difficulty}
+                  candidate={best ? { score: best.score, maxCombo: best.maxCombo } : result}
+                />
                 <GameEndActions onReplay={startGame}>
                   <Link to={gameLeaderboardHref('catch', difficulty)} className={buttonClassName({ variant: 'secondary' })}>看看「{speedConfig.name}」小屋榜</Link>
                 </GameEndActions>
@@ -517,14 +521,6 @@ export function CatchGamePage() {
             <p className="mt-2 font-display text-3xl font-semibold text-ink">{best ? `${best.score} 分` : '还没有记录'}</p>
             <p className="mt-1 text-sm leading-7 text-muted">{best ? `最高连击 ${best.maxCombo} · ${new Date(best.achievedAt).toLocaleDateString('zh-CN')}` : '完成一局之后，它会留在这台设备上；不需要联网。'}</p>
             <Link to={gameLeaderboardHref('catch', difficulty)} className="mt-4 inline-flex min-h-11 items-center text-sm text-leaf underline underline-offset-4">看看「{speedConfig.name}」小屋榜</Link>
-            {best ? (
-              <LeaderboardUploadPanel
-                key={`catch-upload-${difficulty}-${best.achievedAt}-${runId}`}
-                gameKey="catch"
-                difficulty={difficulty}
-                candidate={{ score: best.score, maxCombo: best.maxCombo }}
-              />
-            ) : null}
           </aside>
         </div>
       </div>

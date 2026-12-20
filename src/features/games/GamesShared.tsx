@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { BookhouseBackLink } from '../../components/layout/BookhouseBackLink'
-import { buttonClassName } from '../../components/ui'
+import { buttonClassName, Dialog } from '../../components/ui'
 import { getGameBoard, type GameDifficulty, type GameKey } from '../../content/games'
 import { readVisitorMemory } from '../../lib/storage'
 import {
@@ -60,10 +60,10 @@ interface UploadResult {
 }
 
 /**
- * 只在用户主动点击时上传；候选成绩必须来自本机真实完成记录，不能自动提交。
- * 失败保留本机记录，可以重试；成功或“没有超过自己的最好成绩”都显示服务端实际结果。
+ * 结算卡里唯一的公开榜上传入口：主按钮只打开弹窗，确认后才发一次 RPC。
+ * 候选成绩必须来自本机真实完成记录；自愿上传，失败保留本机记录并可重试。
  */
-export function LeaderboardUploadPanel({
+export function LeaderboardUploadAction({
   gameKey,
   difficulty,
   candidate,
@@ -75,26 +75,36 @@ export function LeaderboardUploadPanel({
   onUploaded?: () => void
 }) {
   const { supabase } = useSupabaseSession()
+  const [open, setOpen] = useState(false)
   const [nickname, setNickname] = useState(() => readVisitorMemory().nickname ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const [serverBest, setServerBest] = useState<UploadResult | null>(null)
+  const busyRef = useRef(false)
+  const nameId = useId()
+  const summary = candidateSummary(gameKey, candidate)
+  const boardLabel = getGameBoard(gameKey, difficulty)?.label ?? '小屋榜'
+  const boardHref = gameLeaderboardHref(gameKey, difficulty)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!supabase || busy) return
+    if (busyRef.current) return
     setError('')
     setNotice('')
+    if (!supabase) {
+      setError('小屋榜暂时不可用，请稍后再试。')
+      return
+    }
     const cleanName = normalizeLeaderboardName(nickname)
     const nameError = validateLeaderboardName(cleanName)
     if (nameError) {
       setError(nameError)
       return
     }
+    busyRef.current = true
     setBusy(true)
     try {
-      const session = await ensureAnonymousSession(supabase)
+      await ensureAnonymousSession(supabase)
       const result = await supabase.rpc('submit_game_score', {
         p_game_key: gameKey,
         p_difficulty: difficulty,
@@ -110,71 +120,103 @@ export function LeaderboardUploadPanel({
       if (data.hidden) {
         setNotice('这条成绩目前被小屋主人隐藏了，不会出现在公开榜。你的本机记录仍然保留。')
       } else if (data.updated) {
-        setNotice(`已经放上小屋榜。现在排在${data.rank ? `第 ${data.rank} 名` : '榜上'}，公开昵称是“${data.display_name}”。`)
+        setNotice(`已经放上小屋榜，当前${data.rank ? `第 ${data.rank} 名` : '在榜上'}，公开昵称是“${data.display_name}”。`)
       } else {
         setNotice(`这次没有超过你在小屋榜上的最好成绩。榜上保留的是“${data.display_name}”的 ${candidateSummary(gameKey, { score: data.score ?? undefined, maxCombo: data.max_combo ?? undefined, moves: data.moves ?? undefined, durationMs: data.duration_ms ?? undefined })}${data.rank ? `，第 ${data.rank} 名` : ''}。`)
       }
-      setServerBest(data)
       onUploaded?.()
-      void session
+      setOpen(false)
     } catch (uploadError) {
       setError(describeBackendError(uploadError))
     } finally {
+      busyRef.current = false
       setBusy(false)
     }
   }
 
   if (!isBackendConfigured) {
     return (
-      <section aria-label="小屋榜成绩上传" className="mt-5 rounded-[18px] border border-line bg-paper-deep p-4 text-sm leading-7 text-muted">
-        小屋榜现在没有连接后端；游戏和你的本机最佳记录照常可用。等后端配置好再回来上传也不迟。
-      </section>
+      <p className="mt-3 rounded-[14px] border border-line bg-paper-deep p-3 text-xs leading-6 text-muted">
+        小屋榜暂时没有连接后端；你的本机最好成绩已经保存，游戏照常可以继续。等小屋榜可用后再来上传也不迟。
+      </p>
     )
   }
 
   return (
-    <section aria-label="小屋榜成绩上传" className="mt-5 rounded-[18px] border border-line bg-paper-deep p-4 sm:p-5">
-      <p className="text-sm leading-6 font-medium text-leaf">小屋榜（自愿上传）</p>
-      <h3 className="mt-1 font-display text-xl leading-snug font-semibold text-ink">愿意的话，把这份成绩挂在公开榜上</h3>
-      <p className="mt-1 text-sm leading-7 text-ink">
-        当前榜单：<strong className="font-medium">{getGameBoard(gameKey, difficulty)?.label ?? '小屋榜'}</strong>
+    <div className="mt-3">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        className={buttonClassName({ variant: 'primary', className: 'w-full max-w-full text-center sm:w-auto' })}
+        style={{ whiteSpace: 'normal' }}
+      >
+        上传我的最好成绩 {summary} 到小屋榜
+      </button>
+      <p className="mt-1.5 text-xs leading-6 text-muted">
+        自愿上传，不上传也完全没关系；点击后会先让你确认公开信息，不会自动提交。
       </p>
-      <p className="mt-2 text-sm leading-7 text-muted">
-        上传后所有来小屋的访客都能看到：<strong className="font-medium text-ink">昵称、{gameKey === 'catch' ? '分数与最高连击' : '步数与用时'}、所在榜单，以及大致获得时间</strong>。请不要用真名或敏感信息；小屋不会显示邮箱、手机号、定位或设备信息。这只是朋友间的轻量娱乐榜，成绩由你自己的浏览器上报。
-      </p>
-      <form onSubmit={handleSubmit} noValidate className="mt-3">
-        <label htmlFor={`leaderboard-name-${gameKey}-${difficulty}`} className="block text-sm leading-6 font-medium text-ink">
-          公开昵称（可以改，不一定用门廊称呼）
-        </label>
-        <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
+      {error && !open ? (
+        <p role="alert" className="mt-2 rounded-[14px] border border-line bg-paper p-3 text-sm leading-7 text-danger">
+          没有上传成功：{error} 你的本机记录还在，可以再点一次重试。
+        </p>
+      ) : null}
+      {notice ? (
+        <p role="status" className="mt-2 rounded-[14px] border border-line bg-paper p-3 text-sm leading-7 text-ink">
+          {notice}{' '}
+          <Link to={boardHref} className="font-medium text-leaf underline underline-offset-4">
+            看看小屋榜
+          </Link>
+        </p>
+      ) : null}
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="把这份成绩放上小屋榜"
+        description={`上传后所有来小屋的访客都能看到：昵称、${gameKey === 'catch' ? '分数与最高连击' : '步数与用时'}、所在榜单和大致获得时间。请不要用真名或敏感信息。`}
+        size="compact"
+        closeLabel="取消上传并关闭弹窗"
+      >
+        <div className="space-y-2 rounded-[16px] border border-line bg-paper-deep p-4 text-sm leading-7 text-ink">
+          <p>当前榜单：<strong className="font-medium">{boardLabel}</strong></p>
+          <p>将上传的本机最好成绩：<strong className="font-medium">{summary}</strong></p>
+          <p className="text-xs leading-6 text-muted">
+            这是你完成一局后保存在这台设备的真实成绩；不会自动上传，只有点“确认上传”才会提交。
+          </p>
+        </div>
+        <form onSubmit={handleSubmit} noValidate className="mt-4">
+          <label htmlFor={nameId} className="block text-sm leading-6 font-medium text-ink">
+            公开昵称（可以改，不一定用门廊称呼）
+          </label>
           <input
-            id={`leaderboard-name-${gameKey}-${difficulty}`}
+            id={nameId}
             value={nickname}
             onChange={(event) => setNickname(event.target.value)}
             placeholder="1～16 字的昵称"
             autoComplete="off"
-            className="min-h-11 w-full max-w-xs rounded-[14px] border border-line-strong bg-canvas px-3.5 text-base text-ink placeholder:text-muted"
+            disabled={busy}
+            className="mt-1.5 min-h-11 w-full rounded-[14px] border border-line-strong bg-canvas px-3.5 text-base text-ink placeholder:text-muted"
           />
-          <button type="submit" disabled={busy} className={buttonClassName({ variant: 'secondary', className: 'w-full sm:w-auto' })}>
-            {busy ? '正在上传…' : `把本机最好成绩 ${candidateSummary(gameKey, candidate)} 放上小屋榜`}
-          </button>
-        </div>
-      </form>
-      {error ? (
-        <div role="alert" className="mt-2 text-sm leading-7 text-danger">
-          {error}{' '}
-          <span className="text-muted">本机记录还在，可以再点一次重试。</span>
-        </div>
-      ) : null}
-      {notice ? (
-        <p role="status" className="mt-2 rounded-[14px] border border-line bg-paper p-3 text-sm leading-7 text-ink">
-          {notice}
-        </p>
-      ) : null}
-      <p className="mt-2 text-xs leading-6 text-muted">
-        上传前若已经公开过，只会更新你自己在这一榜的一条最好成绩；更差的成绩不会覆盖。{serverBest?.updated ? '' : ''}
-      </p>
-    </section>
+          <p className="mt-1 text-xs leading-6 text-muted">
+            公开榜不会显示邮箱、手机号、定位或设备信息；更差的成绩不会覆盖已经公开的更好成绩。
+          </p>
+          {error ? (
+            <div role="alert" className="mt-2 rounded-[14px] border border-line bg-paper p-3 text-sm leading-7 text-danger">
+              没有上传成功：{error} 你的本机记录还在，可以再试一次。
+            </div>
+          ) : null}
+          <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <button type="button" onClick={() => setOpen(false)} disabled={busy} className={buttonClassName({ variant: 'secondary' })}>
+              先不上传
+            </button>
+            <button type="submit" disabled={busy} aria-busy={busy || undefined} className={buttonClassName({ variant: 'primary' })}>
+              {busy ? '正在上传…' : '确认上传'}
+            </button>
+          </div>
+        </form>
+      </Dialog>
+    </div>
   )
 }
 

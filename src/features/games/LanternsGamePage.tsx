@@ -14,7 +14,7 @@ import {
   type LanternBest,
 } from '../../lib/games'
 import { formatDuration } from '../../lib/leaderboard'
-import { GameEndActions, GameTopLinks, LeaderboardUploadPanel, gameLeaderboardHref } from './GamesShared'
+import { GameEndActions, GameTopLinks, LeaderboardUploadAction, gameLeaderboardHref } from './GamesShared'
 
 export function LanternsGamePage() {
   usePageTitle('点亮萤火灯')
@@ -28,7 +28,6 @@ export function LanternsGamePage() {
   const [elapsedMs, setElapsedMs] = useState(0)
   const [best, setBest] = useState<LanternBest | null>(() => readGameBests().lanterns['3x3'] ?? null)
   const [newRecord, setNewRecord] = useState(false)
-  const [runId, setRunId] = useState(0)
   const startedAtRef = useRef<number | null>(null)
 
   useEffect(() => {
@@ -51,7 +50,6 @@ export function LanternsGamePage() {
     startedAtRef.current = null
     setNewRecord(false)
     setBest(readGameBests().lanterns[nextDifficulty] ?? null)
-    setRunId((value) => value + 1)
     void config
   }
 
@@ -162,6 +160,12 @@ export function LanternsGamePage() {
                 <p className="text-sm leading-6 font-medium text-leaf">整片灯阵都亮了</p>
                 <p className="mt-1 font-display text-3xl font-semibold text-ink">{moves} 步 · {formatDuration(elapsedMs)}</p>
                 <p className="mt-1 text-sm leading-7 text-muted">本档本机最好 {best ? `${best.moves} 步 / ${formatDuration(best.durationMs)}` : '暂无'}{newRecord ? ' · 新纪录！' : ''}。多走了几步也没关系，灯最后都亮起来了。</p>
+                <LeaderboardUploadAction
+                  key={`lanterns-upload-${difficulty}-${best?.achievedAt ?? 'none'}-${moves}`}
+                  gameKey="lanterns"
+                  difficulty={difficulty}
+                  candidate={best ? { moves: best.moves, durationMs: best.durationMs } : { moves, durationMs: elapsedMs }}
+                />
                 <GameEndActions onReplay={() => beginPuzzle(difficulty)} replayLabel="再点一盏新灯阵">
                   <button type="button" onClick={() => beginPuzzle(otherDifficulty)} className={buttonClassName({ variant: 'secondary' })}>
                     换一个难度
@@ -185,14 +189,6 @@ export function LanternsGamePage() {
             <p className="mt-2 font-display text-3xl font-semibold text-ink">{best ? `${best.moves} 步` : '还没有记录'}</p>
             <p className="mt-1 text-sm leading-7 text-muted">{best ? `用时 ${formatDuration(best.durationMs)} · ${getLanternConfig(difficulty).place}` : '完成这个难度后会分别记在这台设备上，不需要联网。'}</p>
             <Link to={gameLeaderboardHref('lanterns', difficulty)} className="mt-4 inline-flex min-h-11 items-center text-sm text-leaf underline underline-offset-4">看看小屋榜</Link>
-            {best ? (
-              <LeaderboardUploadPanel
-                key={`lanterns-upload-${difficulty}-${best.achievedAt}-${runId}`}
-                gameKey="lanterns"
-                difficulty={difficulty}
-                candidate={{ moves: best.moves, durationMs: best.durationMs }}
-              />
-            ) : null}
           </aside>
         </div>
       </div>

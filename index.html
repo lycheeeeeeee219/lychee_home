@@ -32,6 +32,25 @@
       })()
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      html, body { margin: 0; background: #fff8ec; color: #3f3427; }
+      html[data-theme='night'] body { background: #1f2c2b; color: #f6ead2; }
+      .xlz-boot {
+        min-height: 100svh; box-sizing: border-box; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 0.65rem; padding: 2rem;
+        text-align: center; font-family: 'Noto Serif SC', 'Songti SC', SimSun, serif;
+      }
+      .xlz-boot__dot {
+        width: 2.5rem; height: 2.5rem; border-radius: 999px;
+        background: radial-gradient(circle at 35% 30%, #f6a0a3, #c8575c);
+        box-shadow: 0 0 0 0.45rem rgba(222, 125, 116, 0.16);
+        animation: xlz-boot-breathe 1.8s ease-in-out infinite;
+      }
+      .xlz-boot__title { margin: 0.4rem 0 0; font-size: 1.3rem; font-weight: 600; letter-spacing: 0.05em; }
+      .xlz-boot__note { margin: 0; font-size: 0.92rem; line-height: 1.8; opacity: 0.76; }
+      @keyframes xlz-boot-breathe { 0%,100% { transform: scale(0.92); opacity: 0.7; } 50% { transform: scale(1.04); opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .xlz-boot__dot { animation: none; } }
+    </style>
     <link
       rel="preload"
       as="image"
@@ -53,7 +72,13 @@
     <title>小荔枝的夏日小屋</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="xlz-boot" role="status" aria-live="polite">
+        <div class="xlz-boot__dot" aria-hidden="true"></div>
+        <p class="xlz-boot__title">小荔枝的夏日小屋</p>
+        <p class="xlz-boot__note">晚风慢一点，灯正在亮起来…</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

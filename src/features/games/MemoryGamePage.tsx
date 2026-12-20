@@ -14,7 +14,7 @@ import {
   type MemorySymbolKey,
 } from '../../lib/games'
 import { formatDuration } from '../../lib/leaderboard'
-import { GameEndActions, GameTopLinks, LeaderboardUploadPanel, gameLeaderboardHref } from './GamesShared'
+import { GameEndActions, GameTopLinks, LeaderboardUploadAction, gameLeaderboardHref } from './GamesShared'
 
 const glyphs: Record<MemorySymbolKey, string> = {
   lychee: '荔',
@@ -40,7 +40,6 @@ export function MemoryGamePage() {
   const [finishedMs, setFinishedMs] = useState<number | null>(null)
   const [best, setBest] = useState<MemoryBest | null>(() => readGameBests().memory)
   const [newRecord, setNewRecord] = useState(false)
-  const [runId, setRunId] = useState(0)
   const stateRef = useRef(state)
   stateRef.current = state
   const startedAtRef = useRef<number | null>(null)
@@ -72,7 +71,6 @@ export function MemoryGamePage() {
     setElapsedMs(0)
     setFinishedMs(null)
     setNewRecord(false)
-    setRunId((value) => value + 1)
   }
 
   function handleCard(cardId: string) {
@@ -179,6 +177,12 @@ export function MemoryGamePage() {
                 <p className="text-sm leading-6 font-medium text-leaf">六对小插画都回家了</p>
                 <p className="mt-1 font-display text-3xl font-semibold text-ink">{state.moves} 步 · {formatDuration(finishedMs ?? elapsedMs)}</p>
                 <p className="mt-1 text-sm leading-7 text-muted">本机最好 {best ? `${best.moves} 步 / ${formatDuration(best.durationMs)}` : '暂无'}{newRecord ? ' · 新纪录！' : ''}。慢慢翻也很好，不用和别人比较。</p>
+                <LeaderboardUploadAction
+                  key={`memory-upload-${best?.achievedAt ?? 'none'}-${state.moves}`}
+                  gameKey="memory"
+                  difficulty="standard"
+                  candidate={best ? { moves: best.moves, durationMs: best.durationMs } : { moves: state.moves, durationMs: finishedMs ?? elapsedMs }}
+                />
                 <GameEndActions onReplay={startNewGame}>
                   <Link to={gameLeaderboardHref('memory', 'standard')} className={buttonClassName({ variant: 'secondary' })}>看看小屋榜</Link>
                 </GameEndActions>
@@ -194,14 +198,6 @@ export function MemoryGamePage() {
             <p className="mt-2 font-display text-3xl font-semibold text-ink">{best ? `${best.moves} 步` : '还没有记录'}</p>
             <p className="mt-1 text-sm leading-7 text-muted">{best ? `用时 ${formatDuration(best.durationMs)} · ${new Date(best.achievedAt).toLocaleDateString('zh-CN')}` : '完成一次配对后会留在这台设备上；不需要联网。'}</p>
             <Link to={gameLeaderboardHref('memory', 'standard')} className="mt-4 inline-flex min-h-11 items-center text-sm text-leaf underline underline-offset-4">看看小屋榜</Link>
-            {best ? (
-              <LeaderboardUploadPanel
-                key={`memory-upload-${best.achievedAt}-${runId}`}
-                gameKey="memory"
-                difficulty="standard"
-                candidate={{ moves: best.moves, durationMs: best.durationMs }}
-              />
-            ) : null}
           </aside>
         </div>
       </div>

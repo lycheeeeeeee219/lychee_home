@@ -227,7 +227,7 @@ export function PostcardsPage() {
             从你的城市，寄来一句问候。
           </h1>
           <p className="mt-4 max-w-2xl text-[1.02rem] leading-8 text-muted">
-            手动写下城市和昵称，从四张小屋原创插画里挑一张。不用定位、不上传图片；每张明信片都会先经过小荔枝审核，通过后才会挂到公开墙上。
+            手动写下城市和昵称，从十二张小屋原创插画里挑一张。不用定位、不上传图片；每张明信片都会先经过小荔枝审核，通过后才会挂到公开墙上。
           </p>
         </header>
 
@@ -406,7 +406,7 @@ export function PostcardsPage() {
                 <legend className="text-sm leading-6 font-medium text-ink">
                   选一张原创插画
                 </legend>
-                <div className="mt-2 grid grid-cols-2 gap-2.5">
+                <div className="mt-2 grid grid-cols-2 gap-2.5 lg:grid-cols-3">
                   {postcardIllustrations.map((illustration) => (
                     <label
                       key={illustration.key}

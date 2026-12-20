@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import {
   getPostcardIllustration,
   type PostcardIllustrationKey,
@@ -9,12 +10,43 @@ interface PostcardArtProps {
   decorative?: boolean
 }
 
-/** 四张内置原创 SVG 明信片插画；不加载上传图片或外链。 */
+const INLINE_SVG_KEYS = new Set<string>([
+  'orchard_morning',
+  'lychee_tea',
+  'rain_window',
+  'night_lantern',
+])
+
+/** 原有 4 张为内联 SVG，新 8 张为本地 WebP；都不加载外链或用户上传图片。 */
 export function PostcardArt({ illustrationKey, className = '', decorative = false }: PostcardArtProps) {
+  const [imageFailed, setImageFailed] = useState(false)
+  useEffect(() => {
+    setImageFailed(false)
+  }, [illustrationKey])
+
   const illustration = getPostcardIllustration(illustrationKey)
   const label = illustration
     ? `${illustration.label}：${illustration.description}`
     : '小荔枝的明信片插画'
+  const isRaster = illustration !== undefined && !INLINE_SVG_KEYS.has(illustrationKey)
+
+  if (isRaster && !imageFailed) {
+    return (
+      <img
+        src={`/images/postcards/${illustrationKey}.webp`}
+        className={`${className} object-cover`}
+        alt={decorative ? '' : label}
+        role={decorative ? undefined : 'img'}
+        aria-hidden={decorative ? 'true' : undefined}
+        width={1280}
+        height={720}
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        onError={() => setImageFailed(true)}
+      />
+    )
+  }
 
   return (
     <svg
@@ -111,6 +143,33 @@ export function PostcardArt({ illustrationKey, className = '', decorative = fals
           <path d="M67 128v36m0-22 29-13" stroke="#526573" strokeWidth="5" strokeLinecap="round" fill="none" />
           <circle cx="64" cy="118" r="26" fill="#3d5c5a" />
         </>
+      ) : null}
+      {!INLINE_SVG_KEYS.has(illustrationKey) || imageFailed ? (
+        <g>
+          <rect width="320" height="180" rx="18" fill="#f4ead7" />
+          <rect x="74" y="38" width="172" height="104" rx="12" fill="#fffaf0" stroke="#cdb99a" strokeWidth="2" />
+          <path d="M74 78h172" stroke="#e4d3b7" strokeWidth="2" />
+          <text
+            x="160"
+            y="103"
+            textAnchor="middle"
+            fill="#6d5d4f"
+            fontSize="18"
+            fontFamily="serif"
+          >
+            {illustration?.label ?? '明信片插画'}
+          </text>
+          <text
+            x="160"
+            y="124"
+            textAnchor="middle"
+            fill="#8d7b66"
+            fontSize="10"
+            fontFamily="sans-serif"
+          >
+            插画暂时没加载出来
+          </text>
+        </g>
       ) : null}
     </svg>
   )

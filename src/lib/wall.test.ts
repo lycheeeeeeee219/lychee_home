@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  getPostcardIllustration,
+  isPostcardIllustrationKey,
+  postcardIllustrationKeys,
+  postcardIllustrations,
+} from '../content/postcards'
+import {
   POSTCARD_MESSAGE_MAX_LENGTH,
   WALL_BODY_MAX_LENGTH,
   countWallChars,
@@ -53,6 +59,33 @@ describe('留言与明信片的纯文本校验', () => {
     expect(validatePostcardIllustration('orchard_morning')).toBeNull()
     expect(validatePostcardIllustration('uploaded-image')).not.toBeNull()
     expect(validatePostcardIllustration('../xss')).not.toBeNull()
+  })
+
+  it('明信片插画为 4 张旧图 + 8 张新图，共 12 个有效 key，未知 key 仍被拒绝', () => {
+    expect(postcardIllustrations).toHaveLength(12)
+    expect(postcardIllustrationKeys).toEqual([
+      'orchard_morning',
+      'lychee_tea',
+      'rain_window',
+      'night_lantern',
+      'firefly_forest',
+      'seaside_letter',
+      'hill_train',
+      'corner_flower_shop',
+      'ginkgo_autumn',
+      'rooftop_sunset',
+      'snowy_window',
+      'starlit_camp',
+    ])
+    expect(new Set(postcardIllustrationKeys).size).toBe(12)
+    for (const key of postcardIllustrationKeys) {
+      expect(isPostcardIllustrationKey(key)).toBe(true)
+      expect(validatePostcardIllustration(key)).toBeNull()
+      expect(getPostcardIllustration(key)?.label).toBeTruthy()
+    }
+    expect(validatePostcardIllustration('firefly_forest')).toBeNull()
+    expect(validatePostcardIllustration('starlit_camp')).toBeNull()
+    expect(validatePostcardIllustration('not-a-postcard')).not.toBeNull()
   })
 
   it('状态标签同时有文字且待审核排在最前', () => {

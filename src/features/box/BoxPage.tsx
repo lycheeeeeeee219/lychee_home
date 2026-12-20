@@ -63,6 +63,9 @@ function PhotoPanel({ item }: { item: PhotoBoxItem }) {
         </div>
       )}
       <figcaption className="mt-2 text-sm leading-7 text-muted">{item.caption}</figcaption>
+      {item.body ? (
+        <p className="mt-3 text-[0.98rem] leading-8 text-ink">{item.body}</p>
+      ) : null}
     </figure>
   )
 }

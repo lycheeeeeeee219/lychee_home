@@ -1,6 +1,6 @@
 # 上线部署（Vercel + Supabase）
 
-> 本文是从零上线步骤与交接。项目已有线上地址 <https://lycheehomeforlove.vercel.app/>（2026-12-20 曾确认可访问）。本轮提交 `bb9a8c0` 已推送到 GitHub `main`，Vercel `lychee_home_for_love` 与 `lychee_home` 两个项目状态均为 success。本机域名被 DNS 污染到错误 IP，无法在本机直连做最新线上页面 smoke；真实生产备份与恢复演练仍待按 BACKUP.md 操作。
+> 本文是从零上线步骤与交接。当前实际可用的线上主入口是 GitHub Pages：<https://lycheeeeeeee219.github.io/>（根地址 200；最新首页 `assets/index-Bm3z_GKu.js`）。旧的 Vercel 地址 <https://lycheehomeforlove.vercel.app/> 在部分网络被 DNS 污染，仅作备选；最新主仓库源码提交见 `PROGRESS.md` 的 2026-12-20 收口记录。完整数据库备份/恢复演练、真机与 GitHub Pages 域名的管理员 magic-link 回调仍需在小荔枝账号/可访问网络确认。
 
 ## 1. 准备
 
@@ -94,4 +94,9 @@ Vercel 项目 → Settings → Domains 添加域名，按界面提示去 DNS 服
 - 迁移把原有 `catch` + `standard` 的成绩无损改到 `speed3`（正好 / 原始 1.00×），新接荔枝上传/查看/撤回/管理员筛选使用 `speed1`～`speed5` 五个内部键；记忆榜（`standard`）和灯阵三档榜保持不变。
 - 未执行 0007 前：接荔枝本机可正常玩、本机按档内保存；但公开榜新档位 RPC 会返回“未知的榜单”，上传 / 查看新五档榜不可用（旧 standard 仍是旧榜）。这不是配置错误，执行迁移后需按测试脚本重新验收。
 - 执行后在本地运行 `node $pnpm verify:supabase:games` 复验五档/权限；再跑 `verify-games-browser` 验证记忆榜、管理员页面不回归。
+
+### 追加（2026-12-20）：0008 明信片 12 张插画迁移
+
+- `supabase/migrations/0008_postcard_illustrations.sql` 已由小荔枝执行并真实提交→审核→公开墙→筛选验收（10/10）；不要重跑旧迁移。
+- 新项目或重建环境按 `0001` → `0002` → `0003` → `0004` → `0005` → `0006` → `0007` → `0008` 顺序执行；迁移后请按 `PROGRESS.md` / `artifacts/qa/postcards12-e2e.log` 复验并清理临时数据。
 

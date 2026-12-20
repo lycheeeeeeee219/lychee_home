@@ -50,4 +50,23 @@ describe('随机盲盒内容', () => {
     )
     expect(realPhoto?.image?.src).toMatch(/^\/images\/.+\.svg$/)
   })
+
+  it('新增三张实拍照片：标题、长文正文、短版说明和本地 WebP 一一对应', () => {
+    const expected = [
+      ['sunset-lychee-photo', '把晚霞存成一颗荔枝', '/images/box/sunset-lychee.webp', '夏天把晚霞调成了荔枝色'],
+      ['old-street-dusk-photo', '回家的路，刚好接住晚霞', '/images/box/old-street-dusk.webp', '暮色落进老街'],
+      ['cloud-pine-mountain-photo', '山不说话，云替它温柔', '/images/box/cloud-pine-mountain.webp', '山高路远'],
+    ] as const
+    expect(boxItems).toHaveLength(12)
+    for (const [id, title, src, captionStart] of expected) {
+      const item = boxItems.find((candidate) => candidate.id === id) as PhotoBoxItem | undefined
+      expect(item?.type).toBe('photo')
+      expect(item?.title).toBe(title)
+      expect(item?.image?.src).toBe(src)
+      expect(item?.image?.alt.trim().length).toBeGreaterThan(10)
+      expect(item?.caption.startsWith(captionStart)).toBe(true)
+      expect((item?.body ?? '').length).toBeGreaterThan(50)
+      expect(item?.placeholder).toContain('准备')
+    }
+  })
 })

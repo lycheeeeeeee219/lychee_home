@@ -13,3 +13,9 @@ artifacts/
 *.tsbuildinfo
 .DS_Store
 Thumbs.db
+# 原始用户素材不自动提交（需要时由小荔枝确认后逐个加入）
+待替换素材/**/*.jpg
+待替换素材/**/*.jpeg
+待替换素材/**/*.png
+待替换素材/**/*.webp
+

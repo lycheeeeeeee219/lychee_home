@@ -31,6 +31,8 @@ export interface PhotoBoxItem extends BoxItemBase {
     src: string
     alt: string
   }
+  /** 可选的长文正文；短版仍放在 caption（图片下方的一句说明）。 */
+  body?: string
   caption: string
   placeholder: string
 }
@@ -120,5 +122,41 @@ export const boxItems: readonly BoxItem[] = [
     songTitle: '《跃》薛之谦',
     artist: '小荔枝的示例歌单',
     note: '我们的心愿是世界和平',
+  },
+  {
+    id: 'sunset-lychee-photo',
+    type: 'photo',
+    title: '把晚霞存成一颗荔枝',
+    image: {
+      src: '/images/box/sunset-lychee.webp',
+      alt: '暮色中的蓝色天空被一片粉红晚霞点亮，前景一棵大树的树梢向上伸展，像托住天边最后一点晚霞。',
+    },
+    body: '天还没有完全暗下来，蓝得发亮；晚霞却先把最柔软的一层粉红铺在了天边。树在风里仰着头，像替我们接住今天最后一点甜。辛苦啦，剩下的路，让晚风陪你慢慢走。',
+    caption: '夏天把晚霞调成了荔枝色，树梢轻轻托住它，像替我们收好今天最后一点甜。',
+    placeholder: '这张晚霞照片还在准备，先读读这段短句。',
+  },
+  {
+    id: 'old-street-dusk-photo',
+    type: 'photo',
+    title: '回家的路，刚好接住晚霞',
+    image: {
+      src: '/images/box/old-street-dusk.webp',
+      alt: '两排旧楼之间的老街黄昏，橙粉色的余光从屋檐之间的天空缝隙里透出来，街灯和窗户渐渐亮起。',
+    },
+    body: '黄昏在老街的屋檐之间，留了一条窄窄的橘色缝隙。路灯和招牌还没有完全醒，归家的人已经抬头看见了。原来最让人安心的风景，不是多壮阔的远方，而是走过千百遍的路，依然会为一片晚霞停下来。',
+    caption: '暮色落进老街，屋檐把天空裁成一条温柔的河；亮起的窗都在说：慢点走，快到家了。',
+    placeholder: '这条老街的照片还在准备，先读读这段短句。',
+  },
+  {
+    id: 'cloud-pine-mountain-photo',
+    type: 'photo',
+    title: '山不说话，云替它温柔',
+    image: {
+      src: '/images/box/cloud-pine-mountain.webp',
+      alt: '层叠的山峰和近处翠绿的松林，白云停在半山腰，远山在蓝白色的雾气里一层层铺开。',
+    },
+    body: '山不急着说话，云也不急着赶路。风从松针间穿过来，把人的心事吹得轻了一点；白云慢慢落在山肩上，像远道而来的老朋友，陪你安静地站一会儿。忽然觉得，慢一点也没关系。',
+    caption: '山高路远，云却在半腰停下来等你。松风一吹，心就跟着宽了一点。',
+    placeholder: '这张山与云的照片还在准备，先读读这段短句。',
   },
 ]

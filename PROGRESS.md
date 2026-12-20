@@ -15,13 +15,13 @@
 | --- | --- | --- | --- |
 | 0 | 立项与项目记忆 | 已完成 | 小荔枝已确认技术栈、目录并同意进入阶段 1（2026-12-19） |
 | 1 | 底座和温暖首页 | 已完成 | 小荔枝指示“开始阶段二”，阶段 1 通过；上轮 35 项测试、构建与浏览器验收记录保留在下文 |
-| 2 | 心情签到、安静模式和轻聊天 | 已完成 | 本机验收完成（含“森林里的荔枝书屋”追加）；Edge 开发预览与生产产物各 120/120，按总控授权推进阶段 3，小荔枝日后可继续预览 |
-| 3 | 默契测验和随机盲盒 | 已完成 | 2026-12-19 本机验收完成：类型检查、22 个测试文件 115 项测试、68 模块生产构建通过；Edge 开发预览与生产产物各 170/170 项通过；已开放 `/quiz`、`/box` 并同步书屋状态；小荔枝人工预览待补 |
-| 4 | 后端基础、小荔枝信箱和主人后台 | 待验收 | 2026-12-19 真实 A/B 匿名 + 临时管理员权限验收 16/16 通过；管理员浏览器端到端 9/9（回信、朋友读到回信、抱抱送 / 标记 / 删除、删信级联）；类型检查、24 个文件 122 项测试、122 模块构建、真实配置下开发 / 生产各 173/173 浏览器验收通过；失败注入 5/5 验证保留输入和冷却；等小荔枝最终确认 |
-| 5 | 今日话题、夸夸/话题留言墙和明信片墙 | 待验收 | 2026-12-19 真实 A/B/公开访客/临时管理员权限验收 16/16；真实浏览器端到端 21/21（提交、待审核隔离、通过 / 驳回 / 隐藏 / 删除）；失败 / 刷新草稿 / 重试 5/5；27 文件 133 项测试、131 模块构建、开发 / 生产各 177/177 浏览器验收通过 |
-| 6 | 共同荔枝树和时空糖罐 | 待验收 | 2026-12-19 真实权限验收 23/23（并发挂果子槽位与计数、A/B 隔离、管理员隐藏 / 删除、糖罐服务端解锁与受控读取、分享仍走审核）；真实浏览器端到端 10/10；30 文件 144 项测试、138 模块构建、配置模式开发 / 生产各 180/180 通过；阶段 7 尚未开始 |
-| 7 | 声音、彩蛋、纪念卡与体验打磨 | 待验收 | 2026-12-19 声音角落（本机合成雨声、点击播放、静音 / 音量记忆、切页暂停）、两个彩蛋、来访纪念卡（PNG / 复制）、管理员 `/admin/content` 盲盒 / 声音文字维护、13 个房间全开；33 文件 150 项测试、145 模块构建、开发 / 生产各 178/178、移动端 Lighthouse 性能 99 / 无障碍 100 / 最佳实践 100 / SEO 100；仍有非阻塞打磨项，等小荔枝确认 |
-| 8 | 上线、备份和交接 | 待验收（本地预检通过；已推送部署且 Vercel success；REST 业务数据备份完成；线上 smoke / 完整 dump 恢复演练待确认） | 2026-12-20 `/about` 完成、本地预检 26/26、总回归 172/172、144 项测试、152 模块构建通过；推送 `8512ccf`（main）Vercel 两项目 status success。另通过 service_role REST 只读导出 11 表 + Auth 用户清单并 SHA-256 校验到 `artifacts/backups/`；不是完整 pg_dump，未做恢复演练。本机 DNS 被污染无法直连线上 smoke。 |
+| 2 | 心情签到、安静模式与书屋 | 已完成 | 本机验收完成（含“森林里的荔枝书屋”追加）；Edge 开发预览与生产产物各 120/120，按总控授权推进阶段 3，小荔枝日后可继续预览 |
+| 3 | 随机盲盒与游戏角 | 已完成 | 2026-12-19 本机验收完成：类型检查、22 个测试文件 115 项测试、68 模块生产构建通过；Edge 开发预览与生产产物各 170/170 项通过；已开放 `/quiz`、`/box` 并同步书屋状态；小荔枝人工预览待补 |
+| 4 | 后端基础、小荔枝信箱和主人后台 | 已完成 | 2026-12-20 小荔枝确认验收；2026-12-19 真实 A/B 匿名 + 临时管理员权限验收 16/16 通过；管理员浏览器端到端 9/9（回信、朋友读到回信、抱抱送 / 标记 / 删除、删信级联）；类型检查、24 个文件 122 项测试、122 模块构建、真实配置下开发 / 生产各 173/173 浏览器验收通过；失败注入 5/5 验证保留输入和冷却；等小荔枝最终确认 |
+| 5 | 今日话题、夸夸/话题留言墙和明信片墙 | 已完成 | 2026-12-20 小荔枝确认验收；2026-12-19 真实 A/B/公开访客/临时管理员权限验收 16/16；真实浏览器端到端 21/21（提交、待审核隔离、通过 / 驳回 / 隐藏 / 删除）；失败 / 刷新草稿 / 重试 5/5；27 文件 133 项测试、131 模块构建、开发 / 生产各 177/177 浏览器验收通过 |
+| 6 | 共同荔枝树和时空糖罐 | 已完成 | 2026-12-20 小荔枝确认验收；2026-12-19 真实权限验收 23/23（并发挂果子槽位与计数、A/B 隔离、管理员隐藏 / 删除、糖罐服务端解锁与受控读取、分享仍走审核）；真实浏览器端到端 10/10；30 文件 144 项测试、138 模块构建、配置模式开发 / 生产各 180/180 通过；阶段 7 尚未开始 |
+| 7 | 声音、彩蛋、纪念卡与体验打磨 | 已完成 | 2026-12-20 小荔枝确认验收；2026-12-19 声音角落（本机合成雨声、点击播放、静音 / 音量记忆、切页暂停）、两个彩蛋、来访纪念卡（PNG / 复制）、管理员 `/admin/content` 盲盒 / 声音文字维护、13 个房间全开；33 文件 150 项测试、145 模块构建、开发 / 生产各 178/178、移动端 Lighthouse 性能 99 / 无障碍 100 / 最佳实践 100 / SEO 100；仍有非阻塞打磨项，等小荔枝确认 |
+| 8 | 上线、备份和交接 | 待验收（本地与 GitHub Pages 最新构建已交付；完整数据库备份/恢复演练、真机与 Auth 回调待确认；最新收口记录见文末） | 2026-12-20 `/about` 完成、本地预检 26/26、总回归 172/172、144 项测试、152 模块构建通过；推送 `8512ccf`（main）Vercel 两项目 status success。另通过 service_role REST 只读导出 11 表 + Auth 用户清单并 SHA-256 校验到 `artifacts/backups/`；不是完整 pg_dump，未做恢复演练。本机 DNS 被污染无法直连线上 smoke。 |
 
 ## 分阶段验收清单
 
@@ -551,3 +551,51 @@
 - 已创建 GitHub Pages 用户站点仓库 `lycheeeeeeee219/lycheeeeeeee219.github.io`，用同一份最新生产构建（主仓库 `ccbb3d9` 的 `pnpm build` dist，根路径）发布：main commit **`df9b8832a9496ecd02c7f9154a23d049a69183aa`**；包含 SPA `404.html` 回退与 `.nojekyll`。GitHub Pages API 状态 **built**，地址 **<https://lycheeeeeeee219.github.io/>**。
 - 本机实测（网络可访问 github.io）：首页 HTTP 200，无横向滚动、无 console/page error；真实 Edge 无头访问 `/about`、`/games/catch`、`/tree` 均渲染正确 H1（GitHub Pages 深链接回退文件 `404.html` 返回 HTTP 404 但 SPA 正常渲染，会有一次 document 404 console message）。原 Vercel 部署仍保留、不删。
 - **需小荔枝补的配置：** 到 Supabase → Authentication → URL Configuration，把 `https://lycheeeeeeee219.github.io` 加入 Site URL / Redirect URLs，并加入 `https://lycheeeeeeee219.github.io/admin` 作为管理员 magic link 回调。否则匿名功能介绍页可看，管理员邮箱登录可能仍跳回旧域名。完整的业务数据提交/审核本轮未在新的 GitHub Pages 地址重新跑真实 E2E，只做了首页与深链接渲染 smoke。
+
+## 体验优化｜明信片墙新增 8 张插画，共 12 张可选（2026-12-20，待验收；0008 迁移待执行）
+
+- 小荔枝提供同级 `小荔枝明信片插画/webp/` 8 张 1280×720 原创手绘 WebP（13.6–27.8KB）与 postcards.json；按 key 原样复制到 `public/images/postcards/`（firefly_forest、seaside_letter、hill_train、corner_flower_shop、ginkgo_autumn、rooftop_sunset、snowy_window、starlit_camp），没有改色/加字/覆盖任何旧素材；png/svg 原稿保留在素材目录。
+- `src/content/postcards.ts` 在末尾追加 8 条 label/description，原 4 张（orchard_morning、lychee_tea、rain_window、night_lantern）顺序与 key 不变，总数 12；类型、keys、isPostcardIllustrationKey、validatePostcardIllustration、默认回退仍自动从同一数组推导。
+- `PostcardArt.tsx`：新 8 key 用本地 `<img>`，alt=`label：description`，decorative 时 alt=""+aria-hidden，保留传入 className+object-cover，width/height 1280×720、lazy/async、draggable=false；失败回退到带标签 SVG 占位（“插画暂时没加载出来”，无裂图/空白），未知 key 安全回退，切换 key 重置失败状态；原 4 张 SVG 不变。PostcardsPage 文案改十二张、选择器 `grid-cols-2 lg:grid-cols-3`，筛选条/公开墙/我的明信片/管理员审核共用 12 条数组；旧明信片仍不丢图。
+- 新迁移 `supabase/migrations/0008_postcard_illustrations.sql`：drop/recreate `postcards_illustration_check`，把白名单扩为全部 12 key；不改旧 0003、不改字段/RLS/审核/权限；检查全部 SQL，只有这个 CHECK 写死了旧 4 key。**迁移待执行**：已用临时真实匿名用户向真实 Supabase 提交 `firefly_forest`，得到 `23514 … violates check constraint "postcards_illustration_check"`；finally 删除临时用户，无残留数据。执行步骤：Supabase Dashboard → SQL Editor → New query → 粘贴 `0008_postcard_illustrations.sql` 全文 → Run → 看到 Success；在已执行的 0007 之后运行，不要重跑 0003/0007。
+- 实际测试：`pnpm typecheck` 通过；`pnpm test` **31 个文件 150 项通过**（新增 12 key 校验、PostcardArt 新图 alt/decorative/lazy/object-cover/失败回退/未知 key/切换 key 等测试）；`pnpm build` **152 个模块**通过。新增 `scripts/verify-postcards12.mjs`：**24/24 通过**（`artifacts/qa/postcards12-browser.log`；390×844 与 1440×900 的 12 个 radio / 13 筛选按钮 / 8 张 WebP 实际加载 1280×720 / 4 SVG 保留 / 标签完整 / 键盘 Space 选新图 / 新图筛选 / 无横向滚动 / 0 console error；截图 `artifacts/qa/postcards12-390.png`、`postcards12-1440.png`）。完整总回归 `verify-browser.mjs` **173/173 通过**（`artifacts/qa/postcards12-full-browser.log`）；旧 4 key 真实权限 `verify-supabase-stage5.mjs` **16/16 通过**（`artifacts/qa/postcards12-stage5-db.log`）。
+- 未验证 / 待验收：**真实数据库新 key 的提交→待审核→管理员通过→公开墙同一新图→按新 key 筛选**尚未通过，必须等小荔枝执行 0008；当前只是前端可选可显示 + 旧 4 张真实权限仍通过。未推送/未部署（沿用阶段 8 的 GitHub Pages 线上仍是上一版本）。状态：**待验收；0008 迁移待执行**。
+
+## 体验优化｜盲盒新增三张实拍照片（2026-12-20，待验收）
+
+- 小荔枝将三张照片放入 `待替换素材/`：`7ac285…jpg` 粉蓝晚霞与树、`616e36…jpg` 两排屋檐的老街黄昏、`143116…jpg` 云雾与松林山峰。原稿复制到 `design/references/box-photo-sunset-lychee-2026-12-20.jpg` / `box-photo-old-street-2026-12-20.jpg` / `box-photo-cloud-pines-2026-12-20.jpg`；底部 130px 包含 `vivo X300 | ZEISS` 拍摄水印/日期，三张均裁掉该边缘并中心裁成 4:3，导出 `public/images/box/sunset-lychee.webp`（1200×900，约160KB）、`old-street-dusk.webp`（68KB）、`cloud-pine-mountain.webp`（241KB），未改主体颜色。
+- `src/content/box.ts`：`PhotoBoxItem` 新增可选 `body`（长文正文）；追加 `sunset-lychee-photo`「把晚霞存成一颗荔枝」、`old-street-dusk-photo`「回家的路，刚好接住晚霞」、`cloud-pine-mountain-photo`「山不说话，云替它温柔」三条，各自带 `image.src/alt`、长文 `body`、短版 `caption`（图片说明）、`placeholder`（仅图片失败时用）。九条旧内容（含用户自定义歌曲标题/歌词）与顺序不变；总盲盒数 9→12，`BOX_ITEM_IDS` 自动推导。
+- `BoxPage` PhotoPanel 在图片 + 短版 figcaption 下方新增 `body` 长文；`/admin/content` 标题改为动态“盲盒的 12 条文字”，`body` 字段原本就在可覆盖文本字段里，图片路径/类型仍不可通过设置覆盖。盲盒一轮抽完 12 份；旧 `xlz-house:box` 进度结构不变。
+- 验证：`pnpm typecheck` 通过；`pnpm test` **31 文件 151 项通过**（`src/content/box.test.ts` 新增三张照片断言）；`pnpm build` **152 模块通过**；`node scripts/verify-browser.mjs` **179/179 通过**（`artifacts/qa/box3photos-browser.log`）。浏览器完整抽完 12 份，三张新照片均真实加载为 1200×900 并显示短版+长文，确认重置后累计计数仍 12 等；截图 `artifacts/qa/mobile-box-new-photo-{10,11,12}-390.png`；全程无 console/pageerror，旧 9 条、语音占位、图片失败回退（旧 SVG 照片）、其他功能无回归。未改数据库/权限/其他页面，未推送部署。
+
+### 明信片 12 张插画：0008 执行后的真实验收补充（2026-12-20）
+
+- 小荔枝说“0007已执行”后，实际用临时匿名真实用户试插 `firefly_forest` 得到 pending（说明待执行的其实是 0008，现已生效），临时用户/数据已清理。新增 `scripts/verify-postcards12-e2e.mjs` 真实验收 **10/10 通过**（`artifacts/qa/postcards12-e2e.log`）：390px 匿名用户选新插画 seaside_letter 提交→数据库 pending / 公开访客看不到→1440px 临时真实管理员 `/admin/wall` 点击通过→公开访客看到同一张 `/images/postcards/seaside_letter.webp` 且 1280×720→按「海边来信」筛选可筛出、切到「林间萤火」不错误包含→清理明信片/临时管理员/临时用户。至此明信片 12 张的状态可改为**待验收（0008 已执行，真实新 key E2E 通过）**；此前 24/24 专项、173/173 总回归与旧 4 张权限 16/16 仍保留。
+
+## 体验修复｜三个小游戏结算后提供明确、可点、不会误上传的“上传成绩到小屋榜”主按钮（2026-12-20，待验收）
+
+- 问题：原 `LeaderboardUploadPanel` 藏在侧栏/下方，手机上要滚很久；结束时没有明确的结算内上传动作。本轮不改数据库函数、排名规则、分数/步数计算、匿名身份或审核/撤回权限，只改前端交互与测试。
+- `GamesShared.tsx`：移除旧 `LeaderboardUploadPanel`，新增唯一的 `LeaderboardUploadAction`（仅在做完/获胜并已有本机最好成绩时渲染于三个结算卡内部）。主按钮文字为“上传我的最好成绩 {分数+最高连击 / 步数+用时} 到小屋榜”，为明显主按钮；点击只把 `open` 设为 true，不调用 RPC。弹窗标题“把这份成绩放上小屋榜”，复用 `Dialog`（打开后焦点进入、Esc/关闭按钮可关、关闭归还焦点、只渲染一份表单）；说明公开内容（昵称、相应游戏指标、当前榜单、大致时间）与“自愿上传 / 不上传也没关系”。弹窗再展示当前榜单、将上传的本机最好成绩、来源提醒；提交按钮“确认上传”，上传中禁用并显示“正在上传…”。`busyRef` 防止快速重复点击发多次 RPC；只有确认提交才调用一次 `submit_game_score`。
+- 状态：成功/隐藏/未超过服务端更好成绩都显示在结算区域内并给“看看小屋榜”链接；成功文案“已经放上小屋榜，当前第 N 名…”；未超过时如实显示服务端保留的昵称与更好成绩。成功后自动关闭弹窗，结算区保留 status；失败时保留本机记录、显示“没有上传成功：… 你的本机记录还在，可以再试一次”，关闭弹窗后结算区仍保留错误并可再次打开重试。`isBackendConfigured === false` 时不渲染假按钮/表单，只显示“小屋榜暂未连接后端；你的本机最好成绩已经保存”的次要提示。
+- 三个游戏页面：`CatchGamePage.tsx`、`MemoryGamePage.tsx`、`LanternsGamePage.tsx` 把 `LeaderboardUploadAction` 放到各自完成后的结算卡内（紧挨成绩/新纪录），候选取当前档位的 `best`（fallback 本次 result），传对各自 `gameKey`/`difficulty`（接荔枝 speed1～speed5 当前选中档、记忆 standard、灯阵当前三维难度），并移除侧栏的原上传面板；侧栏只保留本机最好记录和“看看小屋榜”链接。删除了不再使用的 `runId` 状态。修复了飞快档长按钮在 390px 继承 `whitespace-nowrap` 把页面撑到 461px 的问题：主按钮在窄屏允许换行、限制容器宽度（仍为完整主按钮）。
+- 新增 `src/features/games/LeaderboardUploadAction.test.tsx`：覆盖 catch speed5 / memory standard / lanterns 4x4 三游戏的主按钮文案与正确 RPC 参数、点击只开弹窗不发 RPC、单一 form、确认只发一次、上传中禁用/重复快速点击、成功 status+榜单链接、未超过时服务端保留成绩、失败保留 localStorage+关闭后仍可见+可重试、Esc/焦点归还、后端不可用不显示假按钮。测试总数 **32 文件 158 项通过**（`artifacts/qa/upload-action-unit.log`）。`pnpm typecheck` 通过；`pnpm build` **152 模块通过**。
+- 更新浏览器验收脚本：`verify-games-browser.mjs` 改真实用户路径（结算内主按钮→弹窗→公开内容说明→确认→成功），`verify-games-catch-e2e.mjs` 同路径；`verify-games-flows.mjs` 改检查结算主按钮/弹窗当前榜单/Esc；新增 `verify-games-lanterns-e2e.mjs` 并加 package script `verify:games-lanterns-e2e`。
+- 实际结果（均在最新构建和真实 Supabase 上）：`verify-games-browser.mjs` **33/33 通过**（`artifacts/qa/upload-action-games-browser.log`；390px 真实完成记忆→未点击前无 RPC→结算主按钮→弹窗说明→确认上传→服务端榜单/名次→另一个浏览器看榜→撤回→管理员隐藏/恢复/删除；1440px 桌面也完成并上传/撤回）；`verify-games-catch-e2e.mjs` **12/12 通过**（`artifacts/qa/upload-action-catch-e2e.log`；飞快 ×2.50 真实 60 秒→结算主按钮→弹窗显示 speed5 榜单→确认上传→speed5 榜可见、speed3/speed1 不混排→撤回）；新增 `verify-games-lanterns-e2e.mjs` **10/10 通过**（`artifacts/qa/upload-action-lanterns-e2e.log`；1440px 3×3 真实解出→未完成无按钮/未点击无 RPC→主按钮→弹窗当前 3×3 榜→确认一次→另一浏览器看到→撤回）；`verify-games-flows.mjs` **45/45 通过**（`artifacts/qa/upload-action-games-flows.log`；60 秒完整局、弹窗 Esc、三档灯阵、记忆减少动效等）。完整 `verify-browser.mjs` **179/179 通过**（`artifacts/qa/upload-action-full-browser.log`）。
+- 未验证 / 说明：真实网络故障、RPC 返回错误的重试路径用组件测试覆盖，没有在浏览器里强制断网复测；没有改数据库或排行榜 RPC；本轮未开始阶段 8 部署、未推送线上（当前线上仍是上一版）。状态：**待小荔枝验收**。
+
+## GitHub Pages 最新构建已发布（2026-12-20）
+
+- 按小荔枝要求，把**当前本地最新版本**（含明信片 12 张插画、盲盒 12 条含三张实拍照片、三个游戏结算内“上传我的最好成绩到小屋榜”主按钮/单一弹窗）重新 `pnpm build` 后发布到 GitHub Pages 用户站点仓库 `lycheeeeeeee219/lycheeeeeeee219.github.io`；**main commit `587fee2e152c133713c14a671caaeb02d1dbb27f`**（发布目录 77 文件，含 SPA `404.html` 回退和 `.nojekyll`，通过 GitHub Git Data API 更新）。
+- GitHub Pages API 状态已从 building → **built**。线上 <https://lycheeeeeeee219.github.io/> 首页 HTML 引用最新构建 `assets/index-DK57FfID.js`；线上 `assets/GamesShared-DIpnsiu3.js` 200 且包含“上传我的最好成绩”“把这份成绩放上小屋榜”；`MemoryGamePage-BOI8OsSe.js` 200；`PostcardsPage-BqssM8sK.js` 200。
+- 线上资源直连 HTTP 200：`images/postcards/{firefly_forest,seaside_letter,hill_train,corner_flower_shop,ginkgo_autumn,rooftop_sunset,snowy_window,starlit_camp}.webp` 8 张；`images/box/{sunset-lychee,old-street-dusk,cloud-pine-mountain}.webp` 3 张。线上 Edge 客户端导航到 `/postcards` 实际渲染 12 个单选与 8 个新 `<img>`（首次懒加载较慢，滚动后自然加载）；导航 `/box` 实际能抽到第 10 张「把晚霞存成一颗荔枝」等新标题。首页、`/` 无横向溢出。
+- 说明：GitHub Pages 对 `/about`、`/games/*` 等深链接用 `404.html` 回退（HTTP 状态 404 但 SPA 正常渲染，会产生一次 document 404 console message）；对外分享请发根地址 <https://lycheeeeeeee219.github.io/>。Vercel 域名在此网络仍被 DNS 污染，不使用。主项目源码的这批最新改动仍未提交到 `lychee_home` 的 main（只发布构建到 Pages 仓库）；本地验证记录见前几段。
+
+## 体验优化｜线上首屏加载卡顿的性能修复（2026-12-20，待验收）
+
+- 反馈“朋友反映网页用起来会卡，加载比较缓慢”。实测本机到 GitHub Pages：HTML TTFB 12.5s / 另一测量 9.4s；主 JS 374KB（gzip 117KB）下载 60s 只到 311KB（约 5KB/s），CSS 14.8KB gzip 也要 12.5s，h1 到 32.8s 才出现；jsDelivr / raw.githubusercontent 在同网络被重置或 30s 超时。**根因是 GitHub Pages/Fastly 在部分网络的传输与首字节很慢/波动大，app 代码无法消除网络 TTFB；但可以减少首屏阻塞请求、图片体积并把白屏变成可见的加载提示。**
+- 已做：`vite.config.ts` 增加 `inlineIndexCss` 插件，把入口 CSS 内联进 `dist/index.html`，省掉一个单独阻塞 stylesheet 请求；`index.html` 加内联的轻量“晚风慢一点，灯正在亮起来…”欢迎占位（支持 prefers-reduced-motion，不需要网络/图片，JS 挂载后由 React 替换），HTML 一到就先显示而不是白屏。`mood/quiet/box` 曾尝试路由懒加载（主 JS 374→335KB），但复验发现从首页断网后这几个本地房间 chunk 取不到，违反离线本地功能，已恢复同步加载，不用“减包”换坏体验。
+- 图片：从去水印原稿重新导出 12 角落内景四档 WebP 为 quality 80（保持原尺寸、文件名不变）：桌面 2000 494→302KB、1200 226→142KB；手机 810 264→155KB、405 81→51KB，约省 39%～37%。对应 DESIGN 11.14 曾写的旧约数已由本次更新。
+- 最终验证：`pnpm typecheck` 通过；`pnpm test` **32 文件 158 项通过**；`pnpm build` **153 模块**（主 JS 374.26KB / gzip 117.68KB；HTML 73.10KB / gzip 15.78KB，之前 HTML 2.17 + CSS gzip 约 14.4KB，省一个请求；入口 CSS 不再单独输出); `node scripts/verify-browser.mjs` **179/179 通过**（`artifacts/qa/perf-final-browser.log`；含已恢复的断网本地房间回归）。构建日志 `artifacts/qa/perf-final-build.log`。
+- 已发布到 GitHub Pages 用户站点仓库 main **`d8bb86ab3f6f00ad60b4f9aab30b0605776ebac3`**，Pages API 状态 built。线上 `https://lycheeeeeeee219.github.io/` 返回首页：引用 `assets/index-Bm3z_GKu.js`，HTML 包含 `灯正在亮起来` 占位与内联 `xlz-boot__dot` 样式，不再有外部 entry CSS；本机一次测首页 73KB / TTFB 2.7s / total 6.24s（网络波动大，仅作参考）。Vercel 仍 DNS 污染不可用。
+- 仍有限：GitHub Pages/Fastly 在部分网络本身很慢/会被限速，首屏主 JS 仍需下载约 117KB gzip，纯应用层无法把 5KB/s 网络变快；若朋友仍明显卡顿，长期需换国内可访问的托管或绑定自定义域名/更快的 CDN（需要小荔枝提供域名或托管账号）。本次未改业务/数据库/权限，未推送主项目仓库 main，仅发布构建到 Pages。状态：**待小荔枝验收（请朋友清缓存/重启浏览器后再体验；首次仍受 GitHub Pages 网络影响）**。
+

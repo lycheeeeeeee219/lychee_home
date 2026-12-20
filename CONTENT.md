@@ -10,7 +10,7 @@
 
 ### 换随机盲盒条目
 
-- **只改文字（不用改代码）**：用本人管理员登录 `/admin/content`，编辑“盲盒的 9 条文字” JSON 的 `title` / `body` / `setup` / `punchline` / `songTitle` / `artist` / `note` / `caption` / `placeholder` / `transcript` 中适合该条目的字段，保存后刷新 `/box`。
+- **只改文字（不用改代码）**：用本人管理员登录 `/admin/content`，编辑“盲盒的 12 条文字” JSON 的 `title` / `body` / `setup` / `punchline` / `songTitle` / `artist` / `note` / `caption` / `placeholder` / `transcript` 中适合该条目的字段，保存后刷新 `/box`。
   - 不能新增 / 删除条目，不能改 `id`、类型和图片；图片仍只有 `public/images/box-window-light.svg` 这一张示例。
 - **改结构、图片或整个示例**：改 [src/content/box.ts](./src/content/box.ts)（必要时同步 `src/lib/box.ts` 的 id 列表）。需要重新构建部署。若已有管理员覆盖，先在 `/admin/content` 保存回默认文字或清掉设置，避免旧覆盖挡住新内容。
 - 当前没有语音音频或播放入口；`voice` 条目只有文字占位（`transcript` / `placeholder`），不会出现假播放器。
@@ -29,7 +29,7 @@
 ### 其它示例文字与图片
 
 - 心情与问候：`src/content/moods.ts`、`greetings.ts`、`mascot.ts`。已下线的轻聊天 / 默契测验文件已删除。
-- 明信片名称 / 文案：`src/content/postcards.ts`；四张 SVG：`src/features/postcards/PostcardArt.tsx`。
+- 明信片名称 / 文案：`src/content/postcards.ts`（12 条：原 4 条 + 新 8 条）；原 4 张为 `src/features/postcards/PostcardArt.tsx` 的内联 SVG，新 8 张为 `public/images/postcards/<key>.webp`（1280×720，key：firefly_forest、seaside_letter、hill_train、corner_flower_shop、ginkgo_autumn、rooftop_sunset、snowy_window、starlit_camp）。新 key 还需要 `0008_postcard_illustrations.sql` 扩展数据库 CHECK 后才能真实提交。
 - 树阶段文案：`src/lib/tree.ts`；树视觉：`src/features/tree/LycheeTree.tsx` 与 `tree.css`；糖罐文案：`src/lib/capsules.ts` 与 `src/features/capsules/CapsulesPages.tsx`。
 - 书屋图片：`public/images/bookhouse-*.webp`；参考稿与来源说明见 DESIGN.md。公开部署前确认原稿授权。
 
@@ -47,7 +47,7 @@
 4. **查看已解锁的小荔枝糖罐**：`/admin/capsules`  
    只显示数据库受控函数返回的、到了解锁时间且收件人为小荔枝的信。**没有查看未解锁或在给未来自己糖罐的入口**；这些只能由作者自己读。
 5. **维护盲盒 / 声音文字**：`/admin/content`  
-   改盲盒 9 条显示文字或声音四个字段（JSON 格式）。保存后刷新对应页面。只改显示文本，不改素材、不新增条目。
+   改盲盒 12 条显示文字或声音四个字段（JSON 格式）。保存后刷新对应页面。只改显示文本，不改素材、不新增条目。
 
 日常内容修改后如果想看权限状态：线上直接登录后台看；本地复验先 `pnpm install`、`pnpm dev`（或 `pnpm build && pnpm preview`）。
 
@@ -77,3 +77,10 @@
 - 书屋内景已换成新 16:9 桌面图与 9:16 手机图：桌面 `public/images/bookhouse-interior-12-2000.webp` / `-1200.webp`，手机 `bookhouse-interior-12-mobile-810.webp` / `-405.webp`；旧内景文件保留作回退。来源与去水印核对见 DESIGN 11.14，参考稿在 `design/references/bookhouse-interior-12-2026-12-20.jpg`、`bookhouse-interior-mobile-12-2026-12-20.jpg`。
 - 12 个功能房间全部成为桌面场景真实热点（/capsules /mood /letters /quiet /tree /topics /sounds /wall /postcards /card /games /box），手机房间导览同样列出全部 12 个；不再有“三个角落 + 其余 8 间待布置”的旧说法，也没有重复的额外入口。具体实际坐标表与验收见 DESIGN 11.14 / PROGRESS 最后一段。
 
+
+
+## 体验优化追加：盲盒三张实拍照片（2026-12-20）
+
+- 新增三条照片：`sunset-lychee-photo`「把晚霞存成一颗荔枝」（`public/images/box/sunset-lychee.webp`）、`old-street-dusk-photo`「回家的路，刚好接住晚霞」（`old-street-dusk.webp`）、`cloud-pine-mountain-photo`「山不说话，云替它温柔」（`cloud-pine-mountain.webp`）。来源是 `待替换素材/` 三张照片，原稿另存 `design/references/box-photo-*-2026-12-20.jpg`；裁掉底部拍摄水印边缘并统一裁成 4:3，导出 1200×900 WebP，没有改主体颜色。
+- 照片条目新增可选正文 `body`（长文）；`caption` 放短版说明，`placeholder` 仅在图片缺失/加载失败时显示。`/admin/content` 现在显示“盲盒的 12 条文字”，仍只能改文字字段、不能改图片路径/类型；旧 9 条和用户自定义歌曲/歌词未动。
+- 盲盒一轮总数由 9 → 12，本地 `xlz-house:box` 进度结构不变；旧的 9 条顺序不变，新 3 条追加在末尾；`BOX_ITEM_IDS` 自动从 `boxItems` 推导。

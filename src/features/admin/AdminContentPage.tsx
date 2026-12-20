@@ -126,7 +126,7 @@ export function AdminContentPage() {
             {!loadingContent ? (
               <>
                 <section aria-labelledby="admin-content-box-title" className="mt-6 rounded-card border border-line bg-paper p-5 shadow-paper sm:p-7">
-                  <h2 id="admin-content-box-title" className="font-display text-2xl font-semibold text-ink">盲盒的 9 条文字</h2>
+            <h2 id="admin-content-box-title" className="font-display text-2xl font-semibold text-ink">盲盒的 {boxItems.length} 条文字</h2>
                   <p className="mt-2 text-sm leading-7 text-muted">保留每个对象的 id 和内置条目类型，只改 title / body / setup / punchline / songTitle / artist / note / caption / placeholder / transcript 等文字字段。图片与类型由程序固定。</p>
                   <label htmlFor="admin-box-content" className="sr-only">盲盒内容 JSON</label>
                   <textarea id="admin-box-content" value={boxText} onChange={(event) => setBoxText(event.target.value)} rows={16} spellCheck={false} className="mt-3 w-full rounded-[16px] border border-line-strong bg-canvas p-3 font-mono text-xs leading-6 text-ink" />

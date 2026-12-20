@@ -7,15 +7,12 @@
 
 ### 当前进度与还没完成的事
 
-- **已上线**：<https://lycheehomeforlove.vercel.app/> 已从 Vercel 404 变为可访问，Vercel 对 `lychee_home` 和 `lychee_home_for_love` 的部署状态均为 success；线上 `/games`、本次构建的首页 JS 和 `GamesHomePage` JS 资源可访问。
-- **0006 已执行**：`list_game_leaderboard` 公开 RPC 返回 200；非法榜单返回“未知的榜单”；匿名直接读取 `game_scores` 被拒绝；Anonymous Sign-Ins 为开启状态。
-- **本地已验证（五档速度与下线优化后）**：`pnpm typecheck` 通过；`pnpm test` 30 个测试文件 141 项通过；`pnpm build` 150 个模块通过；总浏览器回归 172/172、五档/图标玩法专项 43/43、真实 Supabase 小屋榜端到端 29/29（记忆榜；五档接荔枝公开榜的新迁移 0007 待主人执行）。
-- **还没完成的验收**（不要当作已通过）：
-  - 两个真实匿名会话 A/B 的完整数据库权限测试：A 不能撤回或修改 B、伪造 `user_id` 无效、越界数值被拒、差成绩不覆盖、重复/并发上传不多行、公开榜不返回 `user_id` 或隐藏项；
-  - 上线版三个游戏的完整浏览器流程：开始 → 操作/暂停 → 完成/重开 → 再来一局，390px 和 1440px、键盘、减少动效、离开页面清理；
-  - 上线版“完成 → 主动上传 → 第二个浏览器看到榜上成绩和名次 → 撤回后消失 → 管理员隐藏后消失”的端到端流程；
-  - 上线版上线后的 Lighthouse / 真机 / Safari、Firefox、读屏器人工体验；
-  - 本清单里的所有自定义替换（本轮没有替你改任何示例文案、图片或音频）。
+- **当前可访问线上主入口**：<https://lycheeeeeeee219.github.io/>（GitHub Pages；2026-12-20 最新性能构建，根地址 HTTP 200，最新首页 `assets/index-Bm3z_GKu.js`）。旧 Vercel 地址在部分网络被 DNS 污染/阻断，仅作备选，不再作为分享入口。
+- **阶段验收**：阶段 0～7 已完成并经小荔枝验收；阶段 8（上线、备份和交接）待验收。阶段 8 已上线 GitHub Pages 最新构建，完整 `pg_dump`/Dashboard 备份与独立临时项目恢复演练、真机/Safari/Firefox/读屏器、GitHub Pages 域名的管理员 magic-link 回调仍待确认。
+- **迁移**：`0001`～`0008` 均已执行；`0007` 五档榜真实验收 34/34，`0008` 明信片新 key 已允许并实测提交→审核→公开墙→筛选 10/10。不要重跑旧迁移。
+- **最新本地验证**：`pnpm typecheck` 通过；**32 个测试文件 158 项**通过；**153 模块**构建；总浏览器回归 **179/179**；阶段 8 预检 **26/26**；明信片 12 张专项 **24/24**；树视觉 **38/38**；玩法专项 **45/45**。真实数据库 E2E 的旧记录保留在 `artifacts/qa/`（本轮只读审计未重跑写库脚本）。
+- **还没完成的验收**：完整生产数据库备份/恢复演练；真实手机、微信内置浏览器、Safari、Firefox、读屏器人工体验；GitHub Pages 新域名上的管理员邮箱 magic-link 真实登录复测；最新性能构建的 Lighthouse 重测；素材授权与公开范围确认。
+- **已替换 / 仍为示例**：书屋 12 角落新内景、共同荔枝树新插画与单果图标、接荔枝两张图标、12 张明信片插画、三张盲盒实拍照片已接入；`moods.ts`、`greetings.ts`、`mascot.ts`、`topics.ts`、盲盒旧条目/歌单文案、语音占位等仍是示例，是否上线前替换由小荔枝决定（不替换不影响功能）。
 
 ### 怎么把素材交给我（推荐，不会写代码也能做）
 
@@ -46,7 +43,7 @@
 | --- | --- | --- | --- |
 | 书屋外景、室内 | 8 张 WebP 插画 | 给两张高分辨率原图即可（外景一张 16:9 横图、一张 9:16 竖图；室内同理）。建议横版至少 2000×1125、竖版至少 810×1440。小荔枝会导出成现有 4 个尺寸、4 个文件名：`public/images/bookhouse-exterior-2000.webp`、`-1200.webp`、`-mobile-810.webp`、`-mobile-405.webp`，以及对应的 `bookhouse-interior-*` 四张 | `public/images/`；桌面横图 16:9（1200×675 / 2000×1125），手机竖图 9:16（405×720 / 810×1440）。室内五个角落热点的位置在 `src/features/bookhouse/bookhouseRooms.ts`，新画面构图变化时还要一起校准，避免入口对不上 |
 | 盲盒照片 | 只有 `box-window-light.svg` 一张真实示例图；另一条照片条目是诚实占位 | 给 1 张或 2 张 JPG / PNG / WebP 照片，建议长边约 1200～1600px、单张尽量小于 500KB；不要带隐私位置信息 | 文件放 `public/images/`；在 `src/content/box.ts` 的 `window-light-photo` 或 `still-developing-photo` 条目里补 `image: { src, alt }` 及 `caption`（替代文字一定填写）。当前没有访客上传图片的入口 |
-| 明信片四张插画 | 四张 React 内联 SVG，画幅约 16:9（viewBox 320×180） | 给四张 16:9 图片，建议 1600×900 JPG / PNG / WebP；也可以继续给 SVG 让改图 | 现在不是 `public/` 的图片文件，不能只换文件：在 `src/features/postcards/PostcardArt.tsx` 换插画或改成引用你给的图片，同时核对 `src/content/postcards.ts` 的名称和描述 |
+| 明信片 12 张插画 | 原 4 张 React 内联 SVG（16:9）；新 8 张 `public/images/postcards/*.webp`（1280×720） | 原 4 张可在 `PostcardArt.tsx` 换 SVG；新 8 张可直接同名替换 WebP 并核对 `src/content/postcards.ts` 的 label/description | 12 张均为原创；新 key 还需 0008 迁移扩展数据库白名单 |
 | 小荔枝角色 | 原创 React SVG 组件 | 给透明背景的 PNG（长边约 800px 以上）或 SVG 原稿，并说明是否允许改色/改表情 | `src/components/mascot/`；需要小荔枝接入组件并做深浅主题、低动效检查 |
 | 共同荔枝树 | React SVG：`src/features/tree/LycheeTree.tsx`（画布约 480×520） | 给整张树的透明 PNG/SVG，或只给参考图；若换成位图，大树/小树阶段与 29 个槽位的坐标需要重新校准 | 不要直接覆盖代码文件；把文件放进 `待替换素材/` 并告诉小荔枝 |
 | 站点图标 | `public/favicon.svg` | 给 1:1 方形 SVG 或 PNG（建议 512×512 透明背景） | 直接替换 `public/favicon.svg`（若用 PNG 则同时改 `index.html` 的引用） |
@@ -81,7 +78,7 @@
 
 ### 4. 随机盲盒
 
-- [ ] **9 条示例内容**：[src/content/box.ts](./src/content/box.ts)  
+- [ ] **12 条示例内容**：[src/content/box.ts](./src/content/box.ts)  
   文字、冷笑话、示例歌曲推荐、照片条目、语音占位文字。
 - [ ] **唯一一张实际示例照片**：[public/images/box-window-light.svg](./public/images/box-window-light.svg)  
   可以换成你的照片；当前没有真实音频，语音只是文字占位，不展示假播放器。
@@ -94,16 +91,16 @@
 
 ### 6. 明信片墙（阶段 5）
 
-- [ ] **四张插画的名称与一句描述**：[src/content/postcards.ts](./src/content/postcards.ts)  
+- [ ] **12 张插画的名称与一句描述**：[src/content/postcards.ts](./src/content/postcards.ts)  
   当前键：`orchard_morning`、`lychee_tea`、`rain_window`、`night_lantern`；改键名还要同步数据库约束（新的迁移）。
-- [ ] **四张内置原创 SVG 插画**：[src/features/postcards/PostcardArt.tsx](./src/features/postcards/PostcardArt.tsx)  
+- [ ] **12 张内置原创插画（旧 4 SVG + 新 8 WebP）**：[src/features/postcards/PostcardArt.tsx](./src/features/postcards/PostcardArt.tsx)  
   晨光果园、荔枝汽水、窗边小雨、晚安灯影都是示例画面，可以直接改 SVG。第一版不提供访客图片上传。
 
 ### 7. 共同荔枝树（阶段 6）
 
 - [ ] **成长阶段的名称、说明与阈值**：[src/lib/tree.ts](./src/lib/tree.ts)  
   当前 5 阶段（0 / 1 / 5 / 13 / 22 颗起）与 29 个固定槽位；若改最大槽位，要同步数据库 `0004_stage6_tree_capsules.sql` 的约束和触发器。
-- [ ] **树的原创 SVG/视觉**：[src/features/tree/LycheeTree.tsx](./src/features/tree/LycheeTree.tsx) 与 [src/features/tree/tree.css](./src/features/tree/tree.css)  
+- [x] **树的新插画/单果图标视觉（已替换）**：[src/features/tree/LycheeTree.tsx](./src/features/tree/LycheeTree.tsx) 与 [src/features/tree/tree.css](./src/features/tree/tree.css)；新插画与用户提供的单果图标在 `public/images/tree/`，旧 SVG 仅作失败回退  
   包括树干、树冠、果子、夜光、萤火虫；低动效模式已经是静态版本。
 - [ ] **树页示例占位文案与提示**：[src/features/tree/TreePage.tsx](./src/features/tree/TreePage.tsx)  
   愿望输入示例、说明文字、阶段描述等属于可替换的产品文案。
@@ -139,7 +136,7 @@
 - [ ] **主人邮箱与 `public.admin_users` 白名单**：你的真实主人邮箱只用于 `/admin/login` 的 magic link；把登录后的本人 UUID 加入 `public.admin_users`。本项目里其他自动化管理员只是临时账号，已在验收后删除。
 - [ ] **Supabase Authentication → URL Configuration**：当前本地需要 `http://127.0.0.1:5173/admin`；以后上线要加上线上域名的 `/admin` 回调。匿名登录必须保持开启（Anonymous Sign-Ins）。
 - [ ] **上线域名与 Vercel / 托管账号**：已上线 <https://lycheehomeforlove.vercel.app/>（2026-12-20 确认可访问，游戏角与本次构建资源已上线）。修改代码或素材并推到 GitHub `main` 后，Vercel 需要重新部署才会更新线上；线上环境变量 `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` 和 Supabase → Authentication → URL Configuration 的线上 `/admin` 回调也要保持匹配。
-- [ ] **Supabase 迁移执行顺序**：新项目或重建时按 `0001` → `0002` → `0003` → `0004` → `0005` → `0006` 顺序执行；已执行的项目不要重复跑。0006 已于 2026-12-20 确认执行并生效，不要重跑。
+- [ ] **Supabase 迁移执行顺序**：新项目或重建时迁移 `0001`～`0008` 均已执行并生效（`0007` 五档榜、`0008` 明信片 12 key），不要重复执行旧迁移；新项目按 0001→…→0008 顺序执行。
 
 ## C. 声音、彩蛋、纪念卡与游戏角里还能继续替换的内容
 
@@ -149,7 +146,7 @@
 - [ ] **主人声音 / 推荐歌曲展示位**：同文件；目前诚实显示还没有可用素材，尚未接真实音频。
 - [ ] **两个彩蛋的文案与出现方式**：[src/features/home/HomePage.tsx](./src/features/home/HomePage.tsx) 与 [src/features/home/easter-eggs.css](./src/features/home/easter-eggs.css)；七连点荔枝雨、键盘 `lizhi` 隐藏纸条。
 - [ ] **来访纪念卡的文案、版式与画布配色 / 字体**：[src/features/card/VisitCardPage.tsx](./src/features/card/VisitCardPage.tsx) 与 [src/lib/visitCard.ts](./src/lib/visitCard.ts)；只使用本地称呼、当天心情、日期，没有真实排名数字。
-- [x] **管理员后台维护盲盒与声音内容（已实现）**：[src/features/admin/AdminContentPage.tsx](./src/features/admin/AdminContentPage.tsx) 与 `src/lib/contentOverrides.ts`；`/admin/content` 可改盲盒 9 条的显示文字与声音四个文案字段，写入数据库 `site_content_settings`（迁移 `0005_stage7_admin_content.sql`）。示例文本仍是占位，仍等你以后统一替换。
+- [x] **管理员后台维护盲盒与声音内容（已实现）**：[src/features/admin/AdminContentPage.tsx](./src/features/admin/AdminContentPage.tsx) 与 `src/lib/contentOverrides.ts`；`/admin/content` 可改盲盒 12 条的显示文字与声音四个文案字段，写入数据库 `site_content_settings`（迁移 `0005_stage7_admin_content.sql`）。示例文本仍是占位，仍等你以后统一替换。
 
 所有声音、歌曲、图片和主人语音都必须是你确认可用的素材，不使用版权不清的内容。
 
@@ -168,8 +165,8 @@
 ## D. 当前明确是示例、不能当真实事实的内容
 
 - [ ] 小荔枝“会怎么想 / 怎么说”的段落中仍在使用的 `moods.ts`、`mascot.ts` 等是示例文案，不能把它们当作小荔枝的真实经历或承诺。已下线的聊天 / 测验脚本和题库已删除。
-- [ ] `topics.ts` 的 7 个话题与 `postcards.ts` 的四张插画名 / 文案是阶段 5 示例。
-- [ ] `box.ts` 的 9 条与唯一一张 SVG 照片是阶段 3 示例；语音仅有占位文字，当前没有音频文件。
+- [ ] `topics.ts` 的 7 个话题与 `postcards.ts` 的 12 张插画名 / 文案是示例。
+- [ ] `box.ts` 的 12 条内容（新增三张实拍照片：晚霞、老街、云山）中旧内容与语音占位仍是示例；语音仅有占位文字，当前没有音频文件。
 - [ ] 任何“第 N 位朋友 / 第 N 次来访”之类没有真实数据库统计的数字都没有在页面中使用；以后若要加，必须使用真实计数。
 
 > 建议先换“书屋外景 / 室内”和“语气最个人的文字”，再换盲盒照片、明信片、角色；音频准备好原文件和授权后再交。现在可以先用这份清单了解要准备哪些素材，不需要马上动手；拿不准怎么改时，把文件放进 `待替换素材/` 并在对话里告诉小荔枝即可。

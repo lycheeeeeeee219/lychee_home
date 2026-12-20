@@ -764,6 +764,9 @@ async function main() {
       '一张允许偷懒的小票',
       '一颗有点甜的冷笑话',
       '一首不用很厉害也能听的歌',
+      '把晚霞存成一颗荔枝',
+      '回家的路，刚好接住晚霞',
+      '山不说话，云替它温柔',
     ]
 
     // ───────────────────────── 阶段 3：随机盲盒 ─────────────────────────
@@ -780,7 +783,7 @@ async function main() {
     )
     check(
       (await mobilePage.getByRole('button', { name: '从口袋里摸一份' }).isEnabled()) &&
-        (await mobilePage.getByText('口袋里还有 9 份没摸过').count()) === 1 &&
+        (await mobilePage.getByText('口袋里还有 12 份没摸过').count()) === 1 &&
         (await mobilePage.locator('audio').count()) === 0 &&
         (await mobilePage.getByRole('button', { name: /播放|试听|录音/ }).count()) === 0,
       '盲盒初始是空口袋、真实 0 份收集，没有音频、空播放器或假播放按钮',
@@ -814,9 +817,9 @@ async function main() {
         boxAfterReload?.seenInRound?.length === 1 &&
         boxAfterReload?.seenInRound?.[0] === 'rainy-window-note' &&
         boxAfterReload?.lastItemId === 'rainy-window-note' &&
-        boxFirstRoundStat.includes('1 / 9') &&
+        boxFirstRoundStat.includes('1 / 12') &&
         (await mobilePage.getByRole('heading', { level: 3 }).count()) === 0,
-      '刷新盲盒后仍记得这一轮摸过 1 / 9，结果卡收起但收集数真实保留',
+      '刷新盲盒后仍记得这一轮摸过 1 / 12，结果卡收起但收集数真实保留',
     )
     await mobilePage.evaluate(() => {
       Math.random = () => 0
@@ -863,6 +866,23 @@ async function main() {
           '缺照片的条目显示“还在准备”和文字替代，不出现裂图',
         )
       }
+      if (itemIndex >= 9) {
+        const newPhotoExpected = [
+          { src: '/images/box/sunset-lychee.webp', caption: '夏天把晚霞调成了荔枝色', body: '天还没有完全暗下来' },
+          { src: '/images/box/old-street-dusk.webp', caption: '暮色落进老街', body: '黄昏在老街的屋檐之间' },
+          { src: '/images/box/cloud-pine-mountain.webp', caption: '山高路远', body: '山不急着说话' },
+        ][itemIndex - 9]
+        const photo = mobilePage.getByRole('img', { name: /晚霞|屋檐|松林/ }).first()
+        await photo.scrollIntoViewIfNeeded()
+        await mobilePage.waitForFunction(() => {
+          const image = document.querySelector('article img')
+          return Boolean(image && image.complete && image.naturalWidth > 0)
+        })
+        const loadedPhoto = await mobilePage.locator('article img').evaluate((image) => ({ src: image.getAttribute('src'), w: image.naturalWidth, h: image.naturalHeight }))
+        const articleText = await mobilePage.locator('article').innerText()
+        check(loadedPhoto.src === newPhotoExpected.src && loadedPhoto.w === 1200 && loadedPhoto.h === 900 && articleText.includes(newPhotoExpected.caption) && articleText.includes(newPhotoExpected.body), `新照片“${boxTitles[itemIndex]}”显示 1200×900 实拍图、短版说明和长文正文`)
+        await mobilePage.screenshot({ path: path.join(artifactsDir, `mobile-box-new-photo-${itemIndex + 1}-390.png`), animations: 'disabled' })
+      }
     }
 
     const boxStoredAfterRound = await mobilePage.evaluate(() =>
@@ -871,10 +891,10 @@ async function main() {
     check(
       (await mobilePage.getByRole('button', { name: '这一轮摸完了' }).isDisabled()) &&
         (await mobilePage.getByText(/这一轮已经全部摸过啦/).count()) === 1 &&
-        boxStoredAfterRound?.totalDraws === 9 &&
-        boxStoredAfterRound?.seenInRound?.length === 9 &&
-        boxStoredAfterRound?.allTimeSeen?.length === 9,
-      '抽完 9 份后本轮按钮正确禁用，本地记录是 9 次抽取、9 份本轮已见、9 份累计认识',
+        boxStoredAfterRound?.totalDraws === 12 &&
+        boxStoredAfterRound?.seenInRound?.length === 12 &&
+        boxStoredAfterRound?.allTimeSeen?.length === 12,
+      '抽完 12 份后本轮按钮正确禁用，本地记录是 12 次抽取、12 份本轮已见、12 份累计认识',
     )
     await checkNoOverflow(mobilePage, '390px 随机盲盒一轮完成')
     await scanAxe(mobilePage, '390px 随机盲盒一轮完成（白天）')
@@ -890,12 +910,12 @@ async function main() {
     )
     check(
       (await mobilePage.getByRole('button', { name: '从口袋里摸一份' }).isEnabled()) &&
-        (await mobilePage.getByText('口袋里还有 9 份没摸过').count()) === 1 &&
+        (await mobilePage.getByText('口袋里还有 12 份没摸过').count()) === 1 &&
         boxAfterReset?.round === 2 &&
         boxAfterReset?.seenInRound?.length === 0 &&
-        boxAfterReset?.totalDraws === 9 &&
-        boxAfterReset?.allTimeSeen?.length === 9,
-      '“重新准备一轮”只清空本轮清单并开启第 2 轮，累计 9 次 / 9 份和最高记录不被清空',
+        boxAfterReset?.totalDraws === 12 &&
+        boxAfterReset?.allTimeSeen?.length === 12,
+      '“重新准备一轮”只清空本轮清单并开启第 2 轮，累计 12 次 / 12 份和最高记录不被清空',
     )
 
     if (BACKEND_READY) {
@@ -969,8 +989,19 @@ async function main() {
         (await mobilePage.getByText('正在布置', { exact: true }).count()) === 0 &&
           (await mobilePage.getByRole('group', { name: '按明信片插画筛选' }).count()) === 1 &&
           (await mobilePage.getByRole('button', { name: /把明信片送去审核/ }).count()) === 1 &&
-          (await mobilePage.getByRole('radio').count()) === 4,
-        '配置后 /postcards 是真实的明信片墙：四种内置插画可选，手填城市与短问候，不含图片上传或定位输入',
+          (await mobilePage.getByRole('radio').count()) === 12,
+        '配置后 /postcards 是真实的明信片墙：12 种内置插画可选，手填城市与短问候，不含图片上传或定位输入',
+      )
+      const postcardFieldset = mobilePage.locator('fieldset').filter({ has: mobilePage.locator('input[name="postcard-illustration"]') })
+      await postcardFieldset.scrollIntoViewIfNeeded()
+      await mobilePage.waitForTimeout(700)
+      const newCardImages = postcardFieldset.locator('img[src^="/images/postcards/"]')
+      check(
+        (await newCardImages.count()) === 8 &&
+          (await newCardImages.evaluateAll((images) => images.every((image) => image.complete && image.naturalWidth === 1280 && image.naturalHeight === 720))) &&
+          (await postcardFieldset.locator('svg').count()) === 4 &&
+          (await postcardFieldset.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)),
+        '390px 明信片选择器：8 张新 WebP 全部加载为 1280×720，原 4 张 SVG 保留，12 项布局不横向溢出',
       )
       await mobilePage.goto(`${baseURL}/admin/wall`, { waitUntil: 'networkidle' })
       await mobilePage
@@ -1441,7 +1472,7 @@ async function main() {
     check(
       (await corruptPage.getByRole('heading', { level: 1 }).textContent()) ===
         '小荔枝的口袋，今天摸到什么？' &&
-        (await corruptPage.getByText('口袋里还有 9 份没摸过').count()) === 1,
+        (await corruptPage.getByText('口袋里还有 12 份没摸过').count()) === 1,
       '盲盒本地记录损坏时回到空口袋，仍可开始摸第一份',
     )
     await corrupt.close()

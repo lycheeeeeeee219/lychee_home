@@ -145,10 +145,17 @@ try {
   )
   const finishedBoardHref = await catchPage.getByRole('link', { name: /看看「正好」小屋榜/ }).first().getAttribute('href')
   check(
-    finishedBoardHref === '/games/leaderboard?game=catch&difficulty=speed3' &&
-      (await catchPage.getByText(/当前榜单：.*接住一篮小甜 · 正好（1\.50×）/).count()) >= 1,
-    '结束后“看看「正好」小屋榜”指向 speed3，上传面板也显示当前档位榜单（正好 1.50×）',
+    finishedBoardHref === '/games/leaderboard?game=catch&difficulty=speed3',
+    '结束后“看看「正好」小屋榜”指向 speed3',
   )
+  const catchUploadTrigger = catchPage.getByRole('button', { name: /上传我的最好成绩/ })
+  check((await catchUploadTrigger.count()) === 1 && (await catchUploadTrigger.isVisible()), '结束后结算卡内直接出现“上传我的最好成绩…到小屋榜”主按钮')
+  await catchUploadTrigger.click()
+  const catchUploadDialog = catchPage.getByRole('dialog', { name: '把这份成绩放上小屋榜' })
+  await catchUploadDialog.waitFor({ state: 'visible' })
+  check((await catchUploadDialog.getByText(/当前榜单：.*接住一篮小甜 · 正好（1\.50×）/).count()) >= 1 && (await catchPage.locator('form').count()) === 1, '点击主按钮只开上传弹窗：显示当前正好档榜单且页面只有一份表单')
+  await catchPage.keyboard.press('Escape')
+  await catchUploadDialog.waitFor({ state: 'detached' })
   const savedBest = await catchPage.evaluate(() => JSON.parse(localStorage.getItem('xlz-house:game-bests') ?? 'null'))
   check(savedBest?.version === 2 && Number.isInteger(savedBest?.catch?.speed3?.score), '完整一局结束后写入版本 2 本机最佳记录，正好档保存在 catch.speed3')
   await catchPage.waitForTimeout(900)

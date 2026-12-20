@@ -58,10 +58,28 @@ try {
   await a.getByRole('button', { name: /开始接荔枝/ }).click()
   await a.getByText('这一篮的收成', { exact: true }).waitFor({ state: 'visible', timeout: 70000 })
   check((await a.getByText(/飞快 ×2\.50 本档最好/).count()) >= 1, '飞快档真实完成 60 秒后，结算区明确显示当前是飞快 ×2.50 的本档最好')
-  const boardLabelVisible = await a.getByText(/当前榜单：.*接住一篮小甜 · 飞快（2\.50×）/).count()
-  check(boardLabelVisible >= 1, '上传面板显示当前榜单是「接住一篮小甜 · 飞快（2.50×）」')
-  await a.getByLabel(/公开昵称/).fill(name)
-  await a.getByRole('button', { name: /把本机最好成绩/ }).click()
+  const uploadTrigger = a.getByRole('button', { name: /上传我的最好成绩/ })
+  check((await uploadTrigger.count()) === 1 && (await uploadTrigger.isVisible()), '飞快档结算卡内直接显示“上传我的最好成绩…到小屋榜”主按钮')
+  await uploadTrigger.click()
+  const uploadDialog = a.getByRole('dialog', { name: '把这份成绩放上小屋榜' })
+  await uploadDialog.waitFor({ state: 'visible' })
+  const boardLabelVisible = await uploadDialog.getByText(/当前榜单：.*接住一篮小甜 · 飞快（2\.50×）/).count()
+  check(boardLabelVisible >= 1 && (await uploadDialog.locator('form').count()) === 1, '点击主按钮只打开单一上传弹窗，显示当前榜单是「接住一篮小甜 · 飞快（2.50×）」')
+  await uploadDialog.getByLabel(/公开昵称/).fill(name)
+  try {
+    await uploadDialog.getByRole('button', { name: '确认上传' }).click({ timeout: 8000 })
+  } catch (clickError) {
+    console.log('DEBUG dialog count after fill:', await a.getByRole('dialog').count())
+    console.log('DEBUG named dialog count:', await uploadDialog.count())
+    console.log('DEBUG named buttons:', await uploadDialog.locator('button').allInnerTexts())
+    console.log('DEBUG confirm count:', await uploadDialog.getByRole('button', { name: '确认上传' }).count())
+    console.log('DEBUG confirm disabled:', await uploadDialog.getByRole('button', { name: '确认上传' }).isDisabled().catch((e) => String(e)))
+    console.log('DEBUG confirm box:', await uploadDialog.getByRole('button', { name: '确认上传' }).boundingBox().catch((e) => String(e)))
+    console.log('DEBUG dialog text:', (await a.getByRole('dialog').allInnerTexts()).join(' | ').slice(0, 600))
+    console.log('DEBUG buttons:', await a.locator('button').allInnerTexts())
+    await a.screenshot({ path: 'artifacts/qa/catch-upload-dialog-debug.png', fullPage: true })
+    throw clickError
+  }
   await a.getByText(/已经放上小屋榜/).waitFor({ state: 'visible', timeout: 15000 })
   check((await a.getByText(/已经放上小屋榜/).innerText()).includes(name), '完成飞快档一局后主动上传成功，服务端返回昵称与名次')
   let session = null

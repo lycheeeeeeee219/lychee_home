@@ -66,7 +66,7 @@ describe('小屋路由', () => {
     expect(screen.getByRole('link', { name: '回到小屋' })).toHaveAttribute('href', '/')
   })
 
-  it('仍在的三个角落已从占位页换成真实页面', () => {
+  it('仍在的三个角落已从占位页换成真实页面', async () => {
     const cases = [
       ['/mood', '今天，心里是什么天气？'],
       ['/quiet', '不想说话，也没关系。'],
@@ -75,7 +75,7 @@ describe('小屋路由', () => {
 
     for (const [path, heading] of cases) {
       const { unmount } = renderAt(path)
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(heading)
+      expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
       expect(screen.queryByText('这间屋子还没有可以使用的功能，等准备好了再正式开门。')).not.toBeInTheDocument()
       unmount()
     }

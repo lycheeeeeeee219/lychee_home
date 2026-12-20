@@ -22,7 +22,10 @@
     "verify:games-browser": "node scripts/verify-games-browser.mjs",
     "verify:games-flows": "node scripts/verify-games-flows.mjs",
     "verify:games-catch-e2e": "node scripts/verify-games-catch-e2e.mjs",
+    "verify:games-lanterns-e2e": "node scripts/verify-games-lanterns-e2e.mjs",
     "verify:tree-visual": "node scripts/verify-tree-visual.mjs",
+    "verify:postcards12": "node scripts/verify-postcards12.mjs",
+    "verify:postcards12:e2e": "node scripts/verify-postcards12-e2e.mjs",
     "verify:stage8": "node scripts/verify-stage8.mjs",
     "backup:supabase:rest": "node scripts/backup-supabase-rest.mjs"
   },

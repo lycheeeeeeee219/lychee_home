@@ -1,20 +1,20 @@
 # 小荔枝的夏日小屋｜最终交接
 
-> 日期：2026-12-20
-> 线上地址：<https://lycheehomeforlove.vercel.app/>（Vercel 状态 success，但部分网络 DNS 污染/阻断）；**可访问备用入口：<https://lycheeeeeeee219.github.io/>**（GitHub Pages，2026-12-20 构建完成，首页本机实测 200）。阶段 8 收尾：`/about` 小屋说明与隐私页面已完成、本地预检 26/26、完整浏览器回归 172/172；提交 `bb9a8c0` 已推送到 `main`，Vercel 两个项目部署状态均为 success。本机域名被 DNS 污染，无法直连做最新线上页面 smoke；已通过 service_role REST 只读导出 11 张业务表 + Auth 用户清单并 SHA-256 校验（不是完整 pg_dump，完整 dump 与恢复演练仍待确认）。
+> 日期：2026-12-20（上线前只读体检后的收口同步）
+> **当前可访问线上主入口：<https://lycheeeeeeee219.github.io/>**（GitHub Pages，HTTP 200；最新首页 `assets/index-Bm3z_GKu.js`）。旧 Vercel 地址 <https://lycheehomeforlove.vercel.app/> 在部分网络被 DNS 污染，仅作备选，不发给朋友。源码在本轮收口提交中同步到主仓库 `main`；最新提交以 `git log -1` / `PROGRESS.md` 的收口记录为准。
 
-## 各阶段状态
+## 各阶段真实状态
 
 | 阶段 | 状态 |
 | --- | --- |
-| 0～3 | 已完成本地验收 |
-| 4 信箱与主人后台 | 待小荔枝验收；本人邮箱 magic link 重登录因发信暂时不可用而延后复测 |
-| 5 今日话题 / 留言墙 / 明信片 / 审核 | 待小荔枝验收 |
-| 6 共同荔枝树 / 时空糖罐 / 对应后台 | 待小荔枝验收 |
-| 7 声音角落 / 彩蛋 / 纪念卡 / 内容维护 / 性能 | 待小荔枝验收 |
-| 8 上线、备份、交接 | **待验收（本地预检通过；已推送部署且 Vercel success；REST 数据备份完成；线上 smoke / 完整 dump 恢复演练待确认）** |
+| 0～3 | 已完成 |
+| 4 信箱与主人后台 | 已完成（小荔枝 2026-12-20 确认验收；本人邮箱 magic-link 在 GitHub Pages 新域名上仍需补一次实测） |
+| 5 今日话题 / 留言墙 / 明信片 / 审核 | 已完成（12 张明信片插画已接入，0008 新 key 真实验收 10/10） |
+| 6 共同荔枝树 / 时空糖罐 / 后台 | 已完成（树新插画与逐颗挂果已接入） |
+| 7 声音角落 / 彩蛋 / 纪念卡 / 内容维护 / 性能 | 已完成（多轮体验优化已累计；声音/彩蛋/纪念卡/后台保留） |
+| 8 上线、备份、交接 | **待验收**：GitHub Pages 最新构建已上线；完整数据库备份/恢复演练、真机/Safari/Firefox/读屏器与 GitHub Pages 管理员回调仍待确认 |
 
-数据库迁移 `0001`～`0007` 已由小荔枝在本机 Supabase 项目执行；0007 五档榜已真实验收。测试记录全部清理，`admin_users` 只剩主人本人 1 行，Auth 只剩主人邮箱账号。**阶段 8 是最后一阶段。**
+迁移 `0001`～`0008` 均已由小荔枝在 Supabase 项目执行；`0007` 五档榜真实验收 34/34，`0008` 明信片 12 张真实验收 10/10，测试记录已清理。`admin_users` 只剩主人本人 1 行。**阶段 8 是最后一阶段；未完成前不能把阶段 8 写成已完成。**
 
 ## 本地启动与验证
 
@@ -24,44 +24,34 @@ pnpm install
 pnpm dev
 ```
 
-本地：<http://127.0.0.1:5173/>（本机目前配置了 `.env.local`，不提交）。生产预览：`pnpm build && pnpm preview`（4173）。需管理员验收时本地可在 `.env.local` 暂时保留 `SUPABASE_SERVICE_ROLE_KEY`，只给 `pnpm verify:supabase:stage4/5/6` 用，验收后建议删除。
+本地：<http://127.0.0.1:5173/>（`.env.local` 不提交）。生产预览：`pnpm build && pnpm preview`（4173）。`SUPABASE_SERVICE_ROLE_KEY` 只用于本地验收脚本的临时管理员/清理，不进入前端/日志/仓库。
 
-最终验证：`pnpm typecheck` 通过；**33 文件 150 项测试**通过；**145 模块**生产构建；最终生产预览 Edge 回归 **178/178**；移动端 Lighthouse **性能 99 / 无障碍 100 / 最佳实践 100 / SEO 100**（LCP 1.9 s、TBT 40 ms、CLS 0）；上线前预检 **14/14**（文档齐全、dist 无 service_role、无 sourcemap、有 robots、有 SPA rewrite 与 LCP 预加载）。最终主 JS 397.04 kB（gzip 124.20 kB）。
+最近一次只读安全验证：`pnpm typecheck` 通过；**32 个文件 158 项测试通过**；**153 模块**生产构建；总浏览器回归 **179/179**；阶段 8 本地预检 **26/26**；明信片 12 张专项 **24/24**；树视觉 **38/38**；玩法专项 **45/45**。当前构建 HTML 73.10KB（gzip 15.78KB，含内联入口 CSS 和加载占位），主 JS 374.26KB（gzip 117.68KB）。`artifacts/qa/` 保留真实 Supabase 验收日志：0007 五档 34/34、0008 明信片 10/10、记忆榜 33/33、飞快档 12/12、灯阵 10/10；这些是此前真实执行结果，不是只读审计重跑。
 
-权限实测：阶段 4 `verify:supabase:stage4` 16/16、阶段 5 `verify:supabase:stage5` 16/16、阶段 6 `verify:supabase:stage6` 23/23。阶段 7 管理员内容维护真实 RPC / 页面覆盖、声音点击播放 / 静音记忆、七连点荔枝雨、`lizhi` 隐藏纸条、纪念卡 PNG 下载与复制文字、secret / sourcemap 扫描均通过。阶段 8 没有改动任何 RLS。
+## 线上与已知边界
 
-## 上线要做的事
+- **GitHub Pages 是当前主入口**，根路径 200；`/about`、`/games/*` 等深链接通过 `404.html` SPA 回退（HTTP 状态 404 但页面能渲染，会产生一次 document 404 控制台信息），对外分享请发根地址。GitHub Pages/Fastly 在部分网络很慢（实测 HTML TTFB 9～12.5s、主 JS 下载 23s+）；已上线入口 CSS 内联、欢迎加载占位、内景图片压缩等优化，但无法消除慢传输。若朋友仍明显卡顿，需自定义域名或更快托管。
+- 已上线 12 角落书屋、新共同荔枝树、12 张明信片、12 条盲盒（含三张实拍照片）、三个游戏完成后的结算内上传主按钮/单一确认弹窗、`/about` 隐私说明；旧 `/chat` `/quiz` 已下线，不应有入口。
+- **备份仍是部分导出**：`artifacts/backups/supabase-rest-2026-12-19T19-34-21/` 是 11 张 public 业务表 + Auth 用户清单的 REST JSON 备份，不是 schema/RLS/函数/Storage/Auth 配置的完整 dump，也未做恢复演练。请先读 [BACKUP.md](./BACKUP.md)，在 Supabase Dashboard 或 `pg_dump` 做完整备份并在独立临时项目恢复验证；结果写入 PROGRESS 后再把阶段 8 标已完成。
+- 仍需人工确认：真实手机/微信内置浏览器/Safari/Firefox/读屏器；GitHub Pages 新域名的本人邮箱 magic-link 回调（Supabase Authentication → URL Configuration 加 `https://lycheeeeeeee219.github.io` 与 `/admin`）；最新构建 Lighthouse；参考稿授权/公开范围。
+- 示例内容仍可保留：`moods.ts`、`greetings.ts`、`mascot.ts`、`topics.ts`、盲盒旧条目与歌单文字、语音占位等是待替换示例；是否上线前替换由小荔枝决定，清单见 [CUSTOMIZE_CHECKLIST.md](./CUSTOMIZE_CHECKLIST.md)。
 
-按 [DEPLOY.md](./DEPLOY.md) 从零操作：建 / 用 Supabase 项目 → 开启 Anonymous Sign-Ins、填线上 Site / Redirect URL → 按顺序执行 `0001`～`0005` → 主人邮箱登录一次并把 UUID 加入 `admin_users` → 把仓库推上 Git、Vercel 导入，设置两个公开变量 `VITE_SUPABASE_URL`、`VITE_SUPABASE_ANON_KEY`，Build `pnpm build`、Output `dist`、Node 22+ → 部署后验收。`vercel.json` 已配置 SPA rewrite，保证深链接刷新。不要把 `SUPABASE_SERVICE_ROLE_KEY` 填进任何 Vercel / `VITE_` 变量。
+## 后台入口与操作
 
-线上验收至少要走一遍：首页 → 轻推木门 → 当前保留的房间入口（三个角落 + 游戏角 + 8 个后端房间，旧 `/chat` `/quiz` 应为 404）；`/mood` 记心情；`/games/catch` 选五档接一局；`/letters/new` 匿名写信 → `/letters` 看到 → 主人 `/admin/inbox` 回信 → 作者看到回信；`/admin/wall` 审核一条、`/admin/tree` 隐藏 / 恢复一颗、`/admin/capsules` 无偷看入口；刷新 `/admin`、`/letters/:id`、`/capsules` 深链接不 404；浏览器控制台无错误。通过后把真实线上地址补进本文与 README / PROGRESS。
+**后台入口：`/admin/login` → `/admin`**（只有 `admin_users` 白名单里的主人能进）。
 
-## 后台入口与以后最常做的 5 个操作
+1. `/admin/inbox`：看信、回信、抱抱处理、删除。朋友在 `/letters/:id` 看到回信。
+2. `/admin/wall`：审核/驳回/隐藏/删除留言、话题回答、明信片。
+3. `/admin/tree`：隐藏/恢复/删除愿望果实；隐藏后作者仍能看到自己的果子。
+4. `/admin/capsules`：只读已解锁给小荔枝的糖罐。
+5. `/admin/content`：修改盲盒显示文字与声音四个字段（不改类型/图片/id，不新增条目）。
+6. `/admin/games`：隐藏/恢复/删除不当成绩（排名规则、匿名身份、RPC 权限未改）。
 
-**后台入口：`/admin/login` → `/admin`。** 只有数据库 `admin_users` 白名单里的主人邮箱能进；朋友无需登录或邮箱。
+## 仍需小荔枝操作 / 决定
 
-1. **看信、回信、看抱抱**：`/admin/inbox`。回信后朋友在 `/letters/:id` 看到；可标为已看过或删除。
-2. **审核留言 / 今日话题回答 / 明信片**：`/admin/wall`。待审核排最前；通过后才公开；驳回仅作者可见；隐藏取下已公开内容；删除不可恢复。
-3. **管理共同荔枝树**：`/admin/tree`。隐藏 / 恢复 / 删除愿望；隐藏后作者仍能看到自己的果子。
-4. **读已解锁的小荔枝糖罐**：`/admin/capsules`。只显示受控函数返回的已解锁给小荔枝的信；没有未解锁或给未来自己糖罐的入口。
-5. **改盲盒 / 声音文字**：`/admin/content`。可改盲盒 9 条的显示文字与声音四个字段；不改类型 / 图片 / id，不新增条目。具体换法见 [CONTENT.md](./CONTENT.md)。
+1. 在 Supabase → Authentication → URL Configuration 添加 GitHub Pages 根地址与 `/admin` 回调，真实验证一次本人邮箱 magic-link。
+2. 做完整数据库备份与独立临时项目恢复演练；未完成前阶段 8 不标完成。
+3. 决定是否给站点配置自定义域名/更快托管（需要你的域名或托管账号）。
+4. 决定示例内容是否上线前替换、参考稿是否保留公开。
+5. 真机/跨浏览器/读屏器体验由你或朋友复测后，把结果告诉我记录。
 
-## 仍需你验证 / 操作
-
-- 真实 Vercel 部署、线上域名 / 回调、线上匿名登录与 magic link、线上深链接刷新与线上全流程：未执行。
-- 生产数据备份与恢复演练：未执行（本机无 `pg_dump` / 数据库密码）。请先读 [BACKUP.md](./BACKUP.md) 并至少每月备份；免费额度与项目长期不活跃可能暂停，不应假设免费永久。
-- 阶段 7 的非阻塞项：统一“返回顶部”与逐页加载骨架未补齐；声音切换标签页自动暂停未单独实测；新页面没有逐页 axe 或真机 / 读屏人工检查；Lighthouse 仍有少量性能建议。
-- 阶段 4 的本人邮箱 magic link 重登录仍待发信恢复后复测；阶段 7 管理员 `/admin/content` 的本人邮箱会话保存未单独人工确认（临时白名单管理员 RPC 已真实验证）。
-- 所有待自定义内容**尚未替换**，按约定留到最后提醒；总清单与全部可改文件见 [CUSTOMIZE_CHECKLIST.md](./CUSTOMIZE_CHECKLIST.md)。没有替换占位，也没有改动之前的权限保护。
-
-## 文档地图
-
-- [README.md](./README.md)：本地启动、命令、功能、目录、QA。
-- [SETUP.md](./SETUP.md)：Supabase 配置、`0001`～`0005` 迁移与各阶段真实权限验收。
-- [DEPLOY.md](./DEPLOY.md)、[CONTENT.md](./CONTENT.md)、[PRIVACY.md](./PRIVACY.md)、[BACKUP.md](./BACKUP.md)。
-- [PROGRESS.md](./PROGRESS.md)：各阶段实际结果、未验证项与 blocker 记录。
-- [CUSTOMIZE_CHECKLIST.md](./CUSTOMIZE_CHECKLIST.md)：你以后要替换的文案 / 素材 / 配置总清单。
-
-## 最后：待你自定义的提醒
-
-小荔枝，现在所有阶段都已完成到“线上部署前”的边界；我没有改你的示例内容。下一步可以等接入线上后，按 [CUSTOMIZE_CHECKLIST.md](./CUSTOMIZE_CHECKLIST.md) 从最想先换的内容开始：心情 / 聊天 / 测验 / 盲盒 / 话题 / 明信片 / 树 / 糖罐 / 声音与纪念卡文案，以及书屋和明信片插画的最终授权。需要的话再叫我逐项陪你替换。

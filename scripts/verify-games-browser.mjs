@@ -128,8 +128,13 @@ async function solveMemory(page) {
 async function uploadFromMemory(page, nickname) {
   const heading = page.getByRole('heading', { level: 1, name: '翻翻记忆抽屉' })
   await heading.waitFor({ state: 'visible' })
-  await page.getByLabel(/公开昵称/).fill(nickname)
-  await page.getByRole('button', { name: /把本机最好成绩/ }).click()
+  const trigger = page.getByRole('button', { name: /上传我的最好成绩/ })
+  await trigger.waitFor({ state: 'visible' })
+  await trigger.click()
+  const dialog = page.getByRole('dialog', { name: '把这份成绩放上小屋榜' })
+  await dialog.waitFor({ state: 'visible' })
+  await dialog.getByLabel(/公开昵称/).fill(nickname)
+  await dialog.getByRole('button', { name: '确认上传' }).click()
   await page.getByText(/已经放上小屋榜/).waitFor({ state: 'visible', timeout: 15000 })
   return (await page.getByText(/已经放上小屋榜/).innerText()).slice(0, 160)
 }
@@ -166,9 +171,18 @@ try {
   check(solved, '390px 实际完成翻翻记忆抽屉（6 对全部配对，显示六对小插画都回家了）')
   await a.getByText('六对小插画都回家了').waitFor()
   check(uploadRequestsA === 0, '完成一局后、未点击上传前，没有发出任何 submit_game_score 网络请求（不自动上传）')
-  check((await a.getByText(/请不要用真名或敏感信息/).count()) === 1 && (await a.getByText(/步数与用时/).count()) === 1, '390px 上传区先说明公开内容（昵称、步数与用时、榜单、获得时间）和不要用真名 / 敏感信息')
-  const uploadNoticeA = await uploadFromMemory(a, nameA)
-  check(uploadNoticeA.includes('已经放上小屋榜') && uploadNoticeA.includes(nameA), '390px 点击“把本机最好成绩…放上小屋榜”成功：显示服务端返回的昵称与名次')
+  const triggerA = a.getByRole('button', { name: /上传我的最好成绩/ })
+  check((await triggerA.count()) === 1 && (await triggerA.isVisible()) && uploadRequestsA === 0, '记忆游戏结算卡里直接出现主按钮“上传我的最好成绩…到小屋榜”，未点击前没有上传请求')
+  await triggerA.click()
+  const uploadDialogA = a.getByRole('dialog', { name: '把这份成绩放上小屋榜' })
+  await uploadDialogA.waitFor({ state: 'visible' })
+  check((await uploadDialogA.getByText(/请不要用真名或敏感信息/).count()) === 1 && (await uploadDialogA.getByText(/步数与用时/).count()) === 1 && (await uploadDialogA.getByText(/翻翻记忆抽屉/).count()) >= 1 && uploadRequestsA === 0, '点击主按钮只打开上传弹窗：说明公开内容（昵称、步数与用时、榜单、获得时间）和不要用真名 / 敏感信息，仍未发 RPC')
+  check((await a.locator('form').count()) === 1, '弹窗打开时页面只有一份上传表单')
+  await uploadDialogA.getByLabel(/公开昵称/).fill(nameA)
+  await uploadDialogA.getByRole('button', { name: '确认上传' }).click()
+  await a.getByText(/已经放上小屋榜/).waitFor({ state: 'visible', timeout: 15000 })
+  const uploadNoticeA = (await a.getByText(/已经放上小屋榜/).innerText()).slice(0, 160)
+  check(uploadNoticeA.includes('已经放上小屋榜') && uploadNoticeA.includes(nameA) && (await uploadDialogA.count()) === 0, '390px 点击“确认上传”成功：弹窗关闭，结算区域显示服务端返回的昵称与名次')
   const localStorageKeys = await a.evaluate(() => Object.keys(localStorage))
   const authKey = localStorageKeys.find((key) => key.startsWith('sb-') && key.endsWith('-auth-token')) ?? authStorageKey
   let sessionAfterA = null
@@ -207,7 +221,9 @@ try {
 
   // A 再次主动上传，为管理员隐藏 / 恢复 / 删除准备真实成绩
   await a.goto(`${baseURL}/games/memory`, { waitUntil: 'networkidle' })
-  await a.getByLabel(/公开昵称/).waitFor({ state: 'visible' })
+  await a.getByRole('heading', { level: 1, name: '翻翻记忆抽屉' }).waitFor()
+  check((await a.getByRole('button', { name: /上传我的最好成绩/ }).count()) === 0, 'A 返回记忆游戏但尚未完成时没有上传入口（即使本机已有最好记录）')
+  check(await solveMemory(a), 'A 重新真实完成一局记忆游戏后，才可再次上传本机最好成绩')
   const uploadNoticeAgain = await uploadFromMemory(a, nameA)
   check(uploadNoticeAgain.includes('已经放上小屋榜') && uploadNoticeAgain.includes(nameA), 'A 可以重新主动上传本机最好成绩（撤回不会清掉本机记录，首次重新上传成功）')
   await b.reload({ waitUntil: 'networkidle' })
