@@ -607,3 +607,11 @@
 - 从已提交的源码重新执行生产构建：`pnpm build` 通过，`dist/index.html` 73.10KB（gzip 15.78KB）、主 JS 374.26KB（gzip 117.68KB），首页仍为 `assets/index-Bm3z_GKu.js` 且 HTML 含 `xlz-boot__dot` 加载占位与内联 CSS。重新发布 GitHub Pages，构建仓库 main **`97abe01a880fc4d33ca86166fae626fcb61902a7`**；Pages API 状态 `built`；线上 <https://lycheeeeeeee219.github.io/> 首页引用同一 `index-Bm3z_GKu.js`、含加载占位、无独立入口 CSS。源码功能提交 `08c3a25` 与线上 Pages 构建一致；后续只追加文档收口提交。
 - 仍需小荔枝：① Supabase Authentication → URL Configuration 加 `https://lycheeeeeeee219.github.io` 与 `/admin` 后，用本人邮箱实测 GitHub Pages 上的管理员 magic-link；② 完整数据库备份 + 独立临时项目恢复演练；③ 真机/微信/Safari/Firefox/读屏器实测；④ 决定是否配自定义域名/更快托管、是否替换示例内容、参考稿授权与公开范围；⑤ 最新构建的 Lighthouse 重测。完成①～②并把结果告诉助手后，再评估阶段 8 是否可标为已完成。
 
+## 上线前状态复核与待小荔枝操作清单（2026-12-20 晚）
+
+- 复核当前事实：`git status` 干净；本地 main / `origin/main` = `b15bdb9`；功能源码提交 `08c3a25`；GitHub Pages 构建仓库 main `97abe01a880fc4d33ca86166fae626fcb61902a7`，Pages API `built`；线上首页引用 `assets/index-Bm3z_GKu.js`，加载占位/内联 CSS 正常。同一代码最近的安全验证仍是 typecheck 通过、32 文件 158 项测试、153 模块构建、总回归 179/179、预检 26/26、明信片 24/24、树 38/38、玩法 45/45；本轮没有改业务代码或写真实数据库。
+- 复核发现：本机没有 `pg_dump`、Supabase CLI、`SUPABASE_ACCESS_TOKEN`，`.env.local` 没有数据库密码（只有公开值与验收用 service_role），所以完整备份/恢复演练和 Supabase Auth 面板回调仍只能由小荔枝本人操作；Auth 当前是否已配置 GitHub Pages 回调不能从本地证明，保持未验证。
+- 新增 [USER_ACTIONS.md](./USER_ACTIONS.md)：逐项写清 ① Supabase Authentication → URL Configuration 的 Site URL/Redirect URL（代码实际回调 `${origin}/admin`，需 `https://lycheeeeeeee219.github.io/admin`）、magic-link 登录步骤/失败排查；② Dashboard 备份或 pg_dump 完整逻辑备份、独立临时项目恢复与验证；③ 真机/微信/Safari/Firefox/读屏器最短体验路径；④ 域名/性能、示例内容、参考稿公开范围、阶段验收需小荔枝决定的问题；⑤ 不需要再做的事（不要重跑旧迁移、不要发密钥/备份、迁移/环境已配好）。
+- 重写 [CUSTOMIZE_CHECKLIST.md](./CUSTOMIZE_CHECKLIST.md) 为当前版：区分已完成/已替换素材（12 张明信片插画、书屋 12 角落新内景、树新插画/单果图标、接荔枝两图标与五档、三张盲盒照片等）与仍待你决定/提供的 A1～A10（心情回应、问候/固定回应、7 个话题、盲盒旧条目与声音、明信片文案、树/糖罐/站点文案、声音/彩蛋/纪念卡/游戏文案与授权）；明确示例保留不影响功能、没有必须替换才能上线的硬阻断；同时修正 BACKUP/PRIVACY/DEPLOY 中仍写 0001～0005 的旧迁移范围，补上 0001～0008。
+- 仍待小荔枝：完成 `USER_ACTIONS.md` 第 1、2 项并把结果告诉我；阶段 8 仍**待验收**。待办与验收状态未被本轮复核改写为已完成。
+

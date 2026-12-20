@@ -30,7 +30,7 @@ supabase db dump --db-url "<你的完整数据库连接串>" -f .\backups\schema
 ## 3. 恢复
 
 1. 先在 Supabase 新建一个**临时 / 测试项目**，不要直接覆盖线上数据库。
-2. 在 SQL Editor 按顺序执行 `0001`～`0005` 迁移（如果它是全新空项目）。
+2. 在 SQL Editor 按顺序执行 `0001`～`0008` 迁移（如果它是全新空项目）。
 3. 自定义 dump：
 
    ```powershell

@@ -85,7 +85,7 @@ Vercel 项目 → Settings → Domains 添加域名，按界面提示去 DNS 服
 
 ## 体验优化追加：游戏角与小屋榜上线前
 
-- 上线前请在 Supabase SQL Editor 执行 `supabase/migrations/0006_games_leaderboard.sql`（位于 0001～0005 之后），并确认 Supabase Auth 的 anonymous sign-in 开启（站内匿名功能本来就依赖它）。
+- `0001`～`0008` 均已执行并生效；新项目按顺序重建，旧项目不要重跑旧迁移。并确认 Supabase Auth 的 anonymous sign-in 开启（站内匿名功能本来就依赖它）。
 - 游戏角本地部分不需要新环境变量；小屋榜复用现有 `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`。不要把 `SUPABASE_SERVICE_ROLE_KEY` 放进前端环境变量。
 
 ### 追加（2026-12-20）：0007 接荔枝五档榜迁移

@@ -61,3 +61,5 @@ pnpm dev
 - GitHub Pages 构建仓库 main 更新为 `97abe01a880fc4d33ca86166fae626fcb61902a7`，Pages API `built`；线上首页引用 `assets/index-Bm3z_GKu.js`，含内联 CSS/加载占位。
 - 仍未完成且不能冒充完成：完整数据库备份与独立临时项目恢复演练、GitHub Pages 域名的管理员 magic-link 回调/本人邮箱登录实测、真实手机/微信/Safari/Firefox/读屏器、最新构建 Lighthouse、域名/更快托管选择和示例内容授权确认。阶段 8 仍为待验收。
 
+> 详细逐步操作（Supabase Auth 回调、完整备份/恢复、真机矩阵、需你决定的事项）见 [USER_ACTIONS.md](./USER_ACTIONS.md)；当前素材/内容替换清单见 [CUSTOMIZE_CHECKLIST.md](./CUSTOMIZE_CHECKLIST.md)。阶段 8 仍待验收。
+

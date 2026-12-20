@@ -1,6 +1,6 @@
 # 小荔枝的夏日小屋
 
-给朋友来坐一会儿的互动小站。阶段 0～7 已完成并经小荔枝验收；阶段 8（上线、备份和交接）待验收。当前实际可用的线上入口是 GitHub Pages：<https://lycheeeeeeee219.github.io/>（Vercel 地址 <https://lycheehomeforlove.vercel.app/> 在部分网络被 DNS 污染，仅作备选）。最新构建含 12 角落书屋、逐颗挂果的卡通单果荔枝、12 张明信片、12 条盲盒（含三张实拍照片）、三款游戏结算内上传主按钮及 `/about` 隐私说明；本地上一次验证为 typecheck 通过、32 个测试文件 158 项、153 模块构建、总浏览器回归 179/179。完整数据库备份与恢复演练、真机/Safari/Firefox/读屏器与 GitHub Pages 管理员 magic-link 回调仍待确认。配置、迁移（0001～0008）与验证步骤见 [SETUP.md](./SETUP.md)、[DEPLOY.md](./DEPLOY.md) 和 [PROGRESS.md](./PROGRESS.md)。
+给朋友来坐一会儿的互动小站。阶段 0～7 已完成并经小荔枝验收；阶段 8（上线、备份和交接）待验收。当前实际可用的线上入口是 GitHub Pages：<https://lycheeeeeeee219.github.io/>（Vercel 地址 <https://lycheehomeforlove.vercel.app/> 在部分网络被 DNS 污染，仅作备选）。最新构建含 12 角落书屋、逐颗挂果的卡通单果荔枝、12 张明信片、12 条盲盒（含三张实拍照片）、三款游戏结算内上传主按钮及 `/about` 隐私说明；本地上一次验证为 typecheck 通过、32 个测试文件 158 项、153 模块构建、总浏览器回归 179/179。完整数据库备份与恢复演练、真机/Safari/Firefox/读屏器与 GitHub Pages 管理员 magic-link 回调仍待确认。配置、迁移（0001～0008）与验证步骤见 [SETUP.md](./SETUP.md)、[DEPLOY.md](./DEPLOY.md) 和 [PROGRESS.md](./PROGRESS.md)；需要你亲自操作的步骤与当前待自定义素材分别见 [USER_ACTIONS.md](./USER_ACTIONS.md) 和 [CUSTOMIZE_CHECKLIST.md](./CUSTOMIZE_CHECKLIST.md)。
 
 ## 现在可以做什么
 
