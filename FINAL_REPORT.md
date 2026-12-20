@@ -1,7 +1,7 @@
 # 小荔枝的夏日小屋｜最终交接
 
 > 日期：2026-12-20
-> 线上地址（2026-12-20 曾确认可访问）：<https://lycheehomeforlove.vercel.app/>。阶段 8 收尾：`/about` 小屋说明与隐私页面已完成、本地预检 26/26、完整浏览器回归 172/172；提交 `bb9a8c0` 已推送到 `main`，Vercel 两个项目部署状态均为 success。本机域名被 DNS 污染，无法直连做最新线上页面 smoke；已通过 service_role REST 只读导出 11 张业务表 + Auth 用户清单并 SHA-256 校验（不是完整 pg_dump，完整 dump 与恢复演练仍待确认）。
+> 线上地址：<https://lycheehomeforlove.vercel.app/>（Vercel 状态 success，但部分网络 DNS 污染/阻断）；**可访问备用入口：<https://lycheeeeeeee219.github.io/>**（GitHub Pages，2026-12-20 构建完成，首页本机实测 200）。阶段 8 收尾：`/about` 小屋说明与隐私页面已完成、本地预检 26/26、完整浏览器回归 172/172；提交 `bb9a8c0` 已推送到 `main`，Vercel 两个项目部署状态均为 success。本机域名被 DNS 污染，无法直连做最新线上页面 smoke；已通过 service_role REST 只读导出 11 张业务表 + Auth 用户清单并 SHA-256 校验（不是完整 pg_dump，完整 dump 与恢复演练仍待确认）。
 
 ## 各阶段状态
 

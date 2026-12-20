@@ -544,3 +544,10 @@
 - 实际导出到被忽略的 `artifacts/backups/supabase-rest-2026-12-19T19-34-21/`：profiles 0、admin_users 1、letters 0、letter_replies 0、hugs 0、wall_posts 0、postcards 0、tree_fruits 0、time_capsules 0、site_content_settings 0、game_scores 0；Auth 用户 1。每张表 JSON 解析 / 行数 / 主键唯一性 / SHA-256 与 manifest 重新核对全部通过（备份日志 `artifacts/qa/stage8-supabase-backup.log`；不输出敏感内容）。
 - **边界与未完成：** 这是 REST JSON 业务数据备份，不含 schema / RLS / 函数 / Storage / Auth 密码哈希，不能直接替代 `pg_dump`；本机无数据库密码 / `pg_dump` / Supabase CLI，**完整数据库 dump 与独立临时项目恢复演练仍未执行**。BACKUP.md 已补充这次实际备份记录和第 6 节限制；完整恢复仍需小荔枝按 BACKUP.md 操作。
 - 真实线上：main 已到 `8512ccf`，Vercel 两项目 status success；本机 DNS 把域名解析到错误 IP，最新线上页面无法在本机直连 smoke，仍需小荔枝从可访问网络确认（含 /about、新树、五档速度、深链接与 admin 回调）。
+
+### 阶段 8｜GitHub Pages 备用线上入口（2026-12-20）
+
+- 小荔枝的 Edge 把 `lycheehomeforlove.vercel.app` 换 Google DoH 报 DNS 查不到，换 Cloudflare DoH 报连接重置；复查同一域名被污染解析到 Dropbox / Facebook 段错误 IP（162.125.7.1 / 31.13.106.4 / face:b00c…）。Vercel 部署状态 success，但此网络无法打开 `.vercel.app`。
+- 已创建 GitHub Pages 用户站点仓库 `lycheeeeeeee219/lycheeeeeeee219.github.io`，用同一份最新生产构建（主仓库 `ccbb3d9` 的 `pnpm build` dist，根路径）发布：main commit **`df9b8832a9496ecd02c7f9154a23d049a69183aa`**；包含 SPA `404.html` 回退与 `.nojekyll`。GitHub Pages API 状态 **built**，地址 **<https://lycheeeeeeee219.github.io/>**。
+- 本机实测（网络可访问 github.io）：首页 HTTP 200，无横向滚动、无 console/page error；真实 Edge 无头访问 `/about`、`/games/catch`、`/tree` 均渲染正确 H1（GitHub Pages 深链接回退文件 `404.html` 返回 HTTP 404 但 SPA 正常渲染，会有一次 document 404 console message）。原 Vercel 部署仍保留、不删。
+- **需小荔枝补的配置：** 到 Supabase → Authentication → URL Configuration，把 `https://lycheeeeeeee219.github.io` 加入 Site URL / Redirect URLs，并加入 `https://lycheeeeeeee219.github.io/admin` 作为管理员 magic link 回调。否则匿名功能介绍页可看，管理员邮箱登录可能仍跳回旧域名。完整的业务数据提交/审核本轮未在新的 GitHub Pages 地址重新跑真实 E2E，只做了首页与深链接渲染 smoke。

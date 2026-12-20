@@ -1,6 +1,6 @@
 # 小荔枝的夏日小屋
 
-给朋友来坐一会儿的互动小站。阶段 4、5 的真实后端已验证；阶段 6 的共同荔枝树、时空糖罐和对应后台也已完成真实 A/B 匿名用户、并发与管理员权限验收。当前阶段 4～6 状态为**待小荔枝验收**。阶段 7 的声音角落、彩蛋、纪念卡、管理员盲盒 / 声音文字维护、移动端 Lighthouse 与最终生产回归已完成，状态为**待小荔枝验收**；阶段 8 现已开始收尾：`/about` 小屋说明与隐私已实现，阶段 8 本地预检通过；本轮提交 `bb9a8c0` 已推送 `main`，Vercel 两个项目的部署回调均为 success。本机域名被 DNS 污染，最新线上页面 smoke 仍需在可访问网络确认；生产数据已通过 service_role REST 只读导出 11 张业务表 + Auth 用户清单并校验（不是完整 pg_dump，完整 dump/恢复演练仍待在 Supabase 控制台/PostgreSQL 客户端确认）。配置、迁移与验证步骤见 [SETUP.md](./SETUP.md) 和 [PROGRESS.md](./PROGRESS.md)。
+给朋友来坐一会儿的互动小站。阶段 4、5 的真实后端已验证；阶段 6 的共同荔枝树、时空糖罐和对应后台也已完成真实 A/B 匿名用户、并发与管理员权限验收。当前阶段 4～6 状态为**待小荔枝验收**。阶段 7 的声音角落、彩蛋、纪念卡、管理员盲盒 / 声音文字维护、移动端 Lighthouse 与最终生产回归已完成，状态为**待小荔枝验收**；**如果 `vercel.app` 在你的网络被 DNS 污染 / 阻断，请使用可访问的 GitHub Pages 备用入口：<https://lycheeeeeeee219.github.io/>**（根路径构建，首页已实测 HTTP 200；`/about`、`/games/catch`、`/tree` 深链接可渲染，但 GitHub Pages 对深链接状态为 404.html 回退）。阶段 8 现已开始收尾：`/about` 小屋说明与隐私已实现，阶段 8 本地预检通过；本轮提交 `bb9a8c0` 已推送 `main`，Vercel 两个项目的部署回调均为 success。本机域名被 DNS 污染，最新线上页面 smoke 仍需在可访问网络确认；生产数据已通过 service_role REST 只读导出 11 张业务表 + Auth 用户清单并校验（不是完整 pg_dump，完整 dump/恢复演练仍待在 Supabase 控制台/PostgreSQL 客户端确认）。配置、迁移与验证步骤见 [SETUP.md](./SETUP.md) 和 [PROGRESS.md](./PROGRESS.md)。
 
 ## 现在可以做什么
 
