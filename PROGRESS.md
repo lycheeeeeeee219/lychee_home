@@ -599,3 +599,11 @@
 - 已发布到 GitHub Pages 用户站点仓库 main **`d8bb86ab3f6f00ad60b4f9aab30b0605776ebac3`**，Pages API 状态 built。线上 `https://lycheeeeeeee219.github.io/` 返回首页：引用 `assets/index-Bm3z_GKu.js`，HTML 包含 `灯正在亮起来` 占位与内联 `xlz-boot__dot` 样式，不再有外部 entry CSS；本机一次测首页 73KB / TTFB 2.7s / total 6.24s（网络波动大，仅作参考）。Vercel 仍 DNS 污染不可用。
 - 仍有限：GitHub Pages/Fastly 在部分网络本身很慢/会被限速，首屏主 JS 仍需下载约 117KB gzip，纯应用层无法把 5KB/s 网络变快；若朋友仍明显卡顿，长期需换国内可访问的托管或绑定自定义域名/更快的 CDN（需要小荔枝提供域名或托管账号）。本次未改业务/数据库/权限，未推送主项目仓库 main，仅发布构建到 Pages。状态：**待小荔枝验收（请朋友清缓存/重启浏览器后再体验；首次仍受 GitHub Pages 网络影响）**。
 
+## 上线前只读体检后的收口（2026-12-20）
+
+- 小荔枝回复“全部同意”后，助手按 `AUDIT_REPORT.md` 执行可通过代码/文档完成的事项；**没有向真实数据库写数据，也没有重跑会写库的 E2E**。完整 `pg_dump`/Dashboard 备份与恢复演练、Supabase Auth 回调/magic link 实测、真机/Safari/Firefox/读屏器、域名/更快托管仍需小荔枝操作或提供账号，阶段 8 继续标为**待验收**。
+- 源码同步：复查并暂存 54 个文件（源码、测试、验收脚本、`0008_postcard_illustrations.sql`、正式 `public/images/box`、`public/images/postcards`、三张清理后参考稿、性能优化的 `vite.config.ts` / `index.html`、文档与 `AUDIT_REPORT.md`），确认没有 `.env.local`、`artifacts/` 或 `待替换素材/`原始照片；`.gitignore` 已只忽略待替换原始照片。主仓库提交 **`08c3a252...`**（`Release latest content, game upload flow and launch audit`，实际短哈希 `08c3a25`）已成功 push 到 `lychee_home` main（`283811a → 08c3a25`），当前 main 与 origin 一致。
+- 文档同步：README、FINAL_REPORT、PROGRESS 阶段总览、CUSTOMIZE_CHECKLIST、SETUP、DEPLOY 统一为**阶段 0～7 已完成（小荔枝确认），阶段 8 待验收**；更新 12 张明信片/三张盒中照片/结算上传/性能收口、0001～0008 已执行、最新安全验证（32 文件 158 测试、153 模块、179/179 总回归、26/26 阶段 8 预检、24/24 明信片专项、38/38 树、45/45 玩法）与 GitHub Pages 实际主入口；旧的 Vercel success 仅作历史/备选。
+- 从已提交的源码重新执行生产构建：`pnpm build` 通过，`dist/index.html` 73.10KB（gzip 15.78KB）、主 JS 374.26KB（gzip 117.68KB），首页仍为 `assets/index-Bm3z_GKu.js` 且 HTML 含 `xlz-boot__dot` 加载占位与内联 CSS。重新发布 GitHub Pages，构建仓库 main **`97abe01a880fc4d33ca86166fae626fcb61902a7`**；Pages API 状态 `built`；线上 <https://lycheeeeeeee219.github.io/> 首页引用同一 `index-Bm3z_GKu.js`、含加载占位、无独立入口 CSS。源码功能提交 `08c3a25` 与线上 Pages 构建一致；后续只追加文档收口提交。
+- 仍需小荔枝：① Supabase Authentication → URL Configuration 加 `https://lycheeeeeeee219.github.io` 与 `/admin` 后，用本人邮箱实测 GitHub Pages 上的管理员 magic-link；② 完整数据库备份 + 独立临时项目恢复演练；③ 真机/微信/Safari/Firefox/读屏器实测；④ 决定是否配自定义域名/更快托管、是否替换示例内容、参考稿授权与公开范围；⑤ 最新构建的 Lighthouse 重测。完成①～②并把结果告诉助手后，再评估阶段 8 是否可标为已完成。
+

@@ -55,3 +55,9 @@ pnpm dev
 4. 决定示例内容是否上线前替换、参考稿是否保留公开。
 5. 真机/跨浏览器/读屏器体验由你或朋友复测后，把结果告诉我记录。
 
+## 收口提交记录（2026-12-20）
+
+- 主仓库源码/测试/迁移/正式素材提交 `08c3a25` 已推送到 `lychee_home` main（`283811a → 08c3a25`）；文档收口提交在其后，最新 HEAD 以 `git log -1` 为准。此前 43 项未同步改动已提交，排除 `.env.local`、`artifacts/` 与 `待替换素材/` 原始照片。
+- GitHub Pages 构建仓库 main 更新为 `97abe01a880fc4d33ca86166fae626fcb61902a7`，Pages API `built`；线上首页引用 `assets/index-Bm3z_GKu.js`，含内联 CSS/加载占位。
+- 仍未完成且不能冒充完成：完整数据库备份与独立临时项目恢复演练、GitHub Pages 域名的管理员 magic-link 回调/本人邮箱登录实测、真实手机/微信/Safari/Firefox/读屏器、最新构建 Lighthouse、域名/更快托管选择和示例内容授权确认。阶段 8 仍为待验收。
+
